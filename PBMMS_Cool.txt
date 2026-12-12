@@ -1,0 +1,1682 @@
+local Services = {
+    Http = game:GetService("HttpService"),
+    Players = game:GetService("Players"),
+    UserInput = game:GetService("UserInputService"),
+    RS = game:GetService("ReplicatedStorage"),
+    RunService = game:GetService("RunService"),
+    CoreGui = game:GetService("CoreGui"),
+    TweenService = game:GetService("TweenService")
+}
+
+local lp = Services.Players.LocalPlayer
+local folderPath = "PiggyMaps/"
+if makefolder then pcall(function() makefolder("PiggyMaps") end) end
+
+local LANG = {
+    English = {
+        ["AUTOBUILD"]="AUTOBUILD",["SELECT MAP"]="SELECT MAP",["PREVIEW LOCAL"]="PREVIEW LOCAL",["UPLOAD SERVER"]="UPLOAD SERVER",["CLEAR"]="CLEAR",["MOVE"]="MOVE",["ROTATE"]="ROTATE",["Status: Idle"]="Status: Idle",["Move Snap"]="Move Snap",["Angle Snap (deg)"]="Angle Snap (deg)",["SETTINGS"]="SETTINGS",["FILE MANAGER"]="FILE MANAGER",["SAVE MAP"]="SAVE MAP",["CANCEL"]="CANCEL",["ZONE EDITOR"]="ZONE EDITOR",["SPAWN ZONE"]="SPAWN ZONE",["TP ZONE TO ME"]="TP ZONE TO ME",["RESIZE BOX"]="RESIZE BOX",["SAVE AREA"]="SAVE AREA",["CLEAR BOX"]="CLEAR BOX",["INSTANT SAVE ALL"]="INSTANT SAVE ALL",["DUMP BLOCKS"]="DUMP BLOCKS (for devs)",["Disable invisible blocks"]="Disable invisible blocks",["Dont Build InvBlocks"]="Don't Build Invisible Blocks",["Save InvLights?"]="Save InvLights?",["Load InvLights?"]="Load InvLights?",["Auto-clear preview"]="Auto-clear preview",["Show warnings"]="Show warnings",["Preview transparency"]="Preview transparency",["Search timeout (s)"]="Search timeout (s)",["Build speed (s)"]="Build speed (s)",["Language"]="Language",["CLOSE"]="CLOSE",["Reset settings"]="Reset settings",["CREDITS AND LINKS"]="CREDITS AND LINKS",["ON"]="ON",["OFF"]="OFF",["hide"]="hide",["show"]="show",["Spawn zone first!"]="Spawn zone first!",["Resize Active"]="Resize Active",["Preview Loaded"]="Preview Loaded",["File not found"]="File not found",["Error: No preview active"]="Error: No preview active",["Error: Remotes not found"]="Error: Remotes not found",["No data to upload"]="No data to upload",["Upload Cancelled by user"]="Upload Cancelled by user",["Upload Finished"]="Upload Finished",["Saved: "]="Saved: ",["parts (size: "]="parts (size: ",["KB)"]="KB)",["Error saving file. Try again."]="Error saving file. Try again.",["Blocks: "]="Blocks: ",[" (fails: "]=" (fails: ",["Settings reset"]="Settings reset",["Skipped invisible blocks"]="Skipped invisible blocks",["Resize handles hidden"]="Resize handles hidden",["Resize handles shown"]="Resize handles shown",["Blocks in file:"]="Blocks in file:",["Instant Save Complete"]="Instant Save Complete",["Size: "]="Size: ",
+        ["WelcomeTitle"]="Welcome to PBMMS",
+        ["WelcomeText"]="PBMMS (Piggy Build Mode Maps Stealer) saves and rebuilds the regular Piggy Build Mode blocks.\n\nLinks, gates, triggers and audio blocks are saved and rebuilt too (with their connections).\n\nUse DUMP BLOCKS in the Zone Editor to export block info to PiggyMaps/blocks_dump.txt.",
+        ["TranslateBtn"]="Translate",
+        ["ImagesTutorialUnavailable"]="Tutorial for Images To Block is not aviable now :(",
+        ["AcceptBtn"]="Accept",["DOWNLOAD IMAGE"]="Download Image",["PREVIEW"]="Preview",["Reset image settings"]="Reset image settings",["Palette"]="Palette",["NOTIFICATION HISTORY"]="Notification History",
+        ["Save Links?"]="Save Links?",["Load Links?"]="Load Links?",["Apply link config?"]="Apply link config?",["Include outside links?"]="Include outside links?",
+    },
+    Spanish = {
+        ["AUTOBUILD"]="AUTOCONSTRUIR",["SELECT MAP"]="SELECCIONAR MAPA",["PREVIEW LOCAL"]="VISTA PREVIA LOCAL",["UPLOAD SERVER"]="SUBIR AL SERVIDOR",["CLEAR"]="LIMPIAR",["MOVE"]="MOVER",["ROTATE"]="ROTAR",["Status: Idle"]="Estado: Inactivo",["Move Snap"]="Ajuste de movimiento",["Angle Snap (deg)"]="Ajuste de ángulo (grados)",["SETTINGS"]="AJUSTES",["FILE MANAGER"]="ADMINISTRADOR DE ARCHIVOS",["SAVE MAP"]="GUARDAR MAPA",["CANCEL"]="CANCELAR",["ZONE EDITOR"]="EDITOR DE ZONA",["SPAWN ZONE"]="ZONA DE APARICIÓN",["TP ZONE TO ME"]="TELEPORTAR ZONA A MÍ",["RESIZE BOX"]="REDIMENSIONAR CAJA",["SAVE AREA"]="GUARDAR ÁREA",["CLEAR BOX"]="LIMPIAR CAJA",["INSTANT SAVE ALL"]="GUARDADO INSTANTÁNEO",["DUMP BLOCKS"]="VOLCAR BLOQUES (para devs)",["Disable invisible blocks"]="Desactivar bloques invisibles",["Dont Build InvBlocks"]="No construir bloques invisibles",["Save InvLights?"]="¿Guardar InvLights?",["Load InvLights?"]="¿Cargar InvLights?",["Auto-clear preview"]="Limpiar vista previa automáticamente",["Show warnings"]="Mostrar advertencias",["Preview transparency"]="Transparencia de vista previa",["Search timeout (s)"]="Tiempo de búsqueda (s)",["Build speed (s)"]="Velocidad de construcción (s)",["Language"]="Idioma",["CLOSE"]="CERRAR",["Reset settings"]="Restablecer ajustes",["CREDITS AND LINKS"]="CRÉDITOS Y ENLACES",["ON"]="ACTIVADO",["OFF"]="DESACTIVADO",["hide"]="ocultar",["show"]="mostrar",["Spawn zone first!"]="¡Primero crea la zona!",["Resize Active"]="Redimensionando",["Preview Loaded"]="Vista previa cargada",["File not found"]="Archivo no encontrado",["Error: No preview active"]="Error: No hay vista previa activa",["Error: Remotes not found"]="Error: No se encontraron los remotes",["No data to upload"]="No hay datos para subir",["Upload Cancelled by user"]="Subida cancelada por el usuario",["Upload Finished"]="Subida finalizada",["Saved: "]="Guardado: ",["parts (size: "]="partes (tamaño: ",["KB)"]="KB)",["Error saving file. Try again."]="Error al guardar. Intenta de nuevo.",["Blocks: "]="Bloques: ",[" (fails: "]=" (fallos: ",["Settings reset"]="Ajustes restablecidos",["Skipped invisible blocks"]="Bloques invisibles omitidos",["Resize handles hidden"]="Controles de redimensionamiento ocultos",["Resize handles shown"]="Controles de redimensionamiento mostrados",["Blocks in file:"]="Bloques en archivo:",["Instant Save Complete"]="Guardado instantáneo completo",["Size: "]="Tamaño: ",
+        ["WelcomeTitle"]="Bienvenido a PBMMS",
+        ["WelcomeText"]="PBMMS (Piggy Build Mode Maps Stealer) guarda y reconstruye los bloques normales de Piggy Build Mode.\n\nLos enlaces, compuertas, triggers y bloques de audio también se guardan y reconstruyen (con sus conexiones).\n\nUsa VOLCAR BLOQUES en el Editor de Zona para exportar la info de los bloques a PiggyMaps/blocks_dump.txt.",
+        ["TranslateBtn"]="Traducir",
+        ["ImagesTutorialUnavailable"]="El tutorial de Images To Block no está disponible ahora :(",
+        ["AcceptBtn"]="Aceptar",
+        ["Save Links?"]="¿Guardar enlaces?",["Load Links?"]="¿Cargar enlaces?",["Apply link config?"]="¿Aplicar config. de enlaces?",["Include outside links?"]="¿Incluir enlaces externos?",
+    },
+    Portuguese = {
+        ["AUTOBUILD"]="AUTOCONSTRUIR",["SELECT MAP"]="SELECIONAR MAPA",["PREVIEW LOCAL"]="PRÉ-VISUALIZAÇÃO LOCAL",["UPLOAD SERVER"]="ENVIAR PARA SERVIDOR",["CLEAR"]="LIMPAR",["MOVE"]="MOVER",["ROTATE"]="GIRAR",["Status: Idle"]="Status: Inativo",["Move Snap"]="Ajuste de movimento",["Angle Snap (deg)"]="Ajuste de ângulo (graus)",["SETTINGS"]="CONFIGURAÇÕES",["FILE MANAGER"]="GERENCIADOR DE ARQUIVOS",["SAVE MAP"]="SALVAR MAPA",["CANCEL"]="CANCELAR",["ZONE EDITOR"]="EDITOR DE ZONA",["SPAWN ZONE"]="ZONA DE SPAWN",["TP ZONE TO ME"]="TELEPORTAR ZONA PARA MIM",["RESIZE BOX"]="REDIMENSIONAR CAIXA",["SAVE AREA"]="SALVAR ÁREA",["CLEAR BOX"]="LIMPAR CAIXA",["INSTANT SAVE ALL"]="SALVAR TUDO INSTANTÂNEO",["DUMP BLOCKS"]="DESPEJAR BLOCOS (para devs)",["Disable invisible blocks"]="Desativar blocos invisíveis",["Dont Build InvBlocks"]="Não construir blocos invisíveis",["Save InvLights?"]="Salvar InvLights?",["Load InvLights?"]="Carregar InvLights?",["Auto-clear preview"]="Limpar pré-visualização automaticamente",["Show warnings"]="Mostrar avisos",["Preview transparency"]="Transparência da pré-visualização",["Search timeout (s)"]="Tempo de busca (s)",["Build speed (s)"]="Velocidade de construção (s)",["Language"]="Idioma",["CLOSE"]="FECHAR",["Reset settings"]="Restaurar configurações",["CREDITS AND LINKS"]="CRÉDITOS E LINKS",["ON"]="LIGADO",["OFF"]="DESLIGADO",["hide"]="ocultar",["show"]="mostrar",["Spawn zone first!"]="Crie a zona primeiro!",["Resize Active"]="Redimensionando",["Preview Loaded"]="Pré-visualização carregada",["File not found"]="Arquivo não encontrado",["Error: No preview active"]="Erro: Nenhuma pré-visualização ativa",["Error: Remotes not found"]="Erro: Remotes não encontrados",["No data to upload"]="Sem dados para enviar",["Upload Cancelled by user"]="Envio cancelado pelo usuário",["Upload Finished"]="Envio finalizado",["Saved: "]="Salvo: ",["parts (size: "]="partes (tamanho: ",["KB)"]="KB)",["Error saving file. Try again."]="Erro ao salvar. Tente novamente.",["Blocks: "]="Blocos: ",[" (fails: "]=" (falhas: ",["Settings reset"]="Configurações restauradas",["Skipped invisible blocks"]="Blocos invisíveis ignorados",["Resize handles hidden"]="Controles de redimensionamento ocultos",["Resize handles shown"]="Controles de redimensionamento mostrados",["Blocks in file:"]="Blocos no arquivo:",["Instant Save Complete"]="Salvamento instantâneo completo",["Size: "]="Tamanho: ",
+        ["WelcomeTitle"]="Bem-vindo ao PBMMS",
+        ["WelcomeText"]="PBMMS (Piggy Build Mode Maps Stealer) salva e reconstrói os blocos normais do Piggy Build Mode.\n\nLinks, portas, gatilhos e blocos de áudio também são salvos e reconstruídos (com suas conexões).\n\nUse DESPEJAR BLOCOS no Editor de Zona para exportar a info dos blocos para PiggyMaps/blocks_dump.txt.",
+        ["TranslateBtn"]="Traduzir",
+        ["ImagesTutorialUnavailable"]="O tutorial de Images To Block não está disponível agora :(",
+        ["AcceptBtn"]="Aceitar",
+        ["Save Links?"]="Salvar links?",["Load Links?"]="Carregar links?",["Apply link config?"]="Aplicar config. de links?",["Include outside links?"]="Incluir links externos?",
+    }
+}
+
+-- Traducciones extra (ajustes que no tenian traduccion + panel de imagen)
+do
+    local EXTRA = {
+        Spanish = {
+            ["Fast upload (parallel)"]="Subida rápida (paralela)",["Verify links (slower)"]="Verificar links (más lento)",["Realistic link preview"]="Vista real de links",["Parallel uploads (max)"]="Subidas paralelas (máx)",
+            ["IMAGE TO BLOCKS"]="IMAGEN A BLOQUES",["LOAD IMAGE"]="CARGAR IMAGEN",["UPDATE PREVIEW"]="ACTUALIZAR VISTA",["PREVIEW IN WORLD"]="VISTA EN EL MUNDO",["SAVE AS MAP"]="GUARDAR COMO MAPA",
+            ["Merge same colors"]="Unir mismos colores",["Grayscale"]="Escala de grises",["Flip horizontal"]="Voltear horizontal",["Flip vertical"]="Voltear vertical",["Place on floor"]="Colocar en el suelo",["Snap to 90 deg"]="Ajustar a 90°",["Auto EXIF rotate"]="Rotación EXIF auto",["Save local copy"]="Guardar copia local",
+            ["Width (blocks)"]="Ancho (bloques)",["Height (0=auto)"]="Alto (0=auto)",["Block size (studs)"]="Tamaño bloque (studs)",["Thickness (studs)"]="Grosor (studs)",["Max colors"]="Máx. colores",["Dithering"]="Difuminado",["Brightness"]="Brillo",["Contrast"]="Contraste",["Saturation"]="Saturación",["Alpha cutoff"]="Corte de alfa",["Remove background"]="Quitar fondo",["Max merge size"]="Tamaño máx. unión",
+            ["Material"]="Material",["Decoder"]="Decodificador",["Rotate (deg)"]="Rotar (grados)",["Block name"]="Nombre del bloque",["DOWNLOAD IMAGE"]="DESCARGAR IMAGEN",["PREVIEW"]="VISTA PREVIA",["Reset image settings"]="Restablecer ajustes de imagen",["Palette"]="Paleta",["NOTIFICATION HISTORY"]="Historial de notificaciones",["TP PREVIEW"]="TP VISTA PREVIA",["Auto TP preview"]="Auto TP de vista previa",["Preview glow"]="Brillo de vista previa",
+        },
+        Portuguese = {
+            ["Fast upload (parallel)"]="Envio rápido (paralelo)",["Verify links (slower)"]="Verificar links (mais lento)",["Realistic link preview"]="Prévia real de links",["Parallel uploads (max)"]="Envios paralelos (máx)",
+            ["IMAGE TO BLOCKS"]="IMAGEM PARA BLOCOS",["LOAD IMAGE"]="CARREGAR IMAGEM",["UPDATE PREVIEW"]="ATUALIZAR PRÉVIA",["PREVIEW IN WORLD"]="PRÉVIA NO MUNDO",["SAVE AS MAP"]="SALVAR COMO MAPA",
+            ["Merge same colors"]="Unir mesmas cores",["Grayscale"]="Tons de cinza",["Flip horizontal"]="Inverter horizontal",["Flip vertical"]="Inverter vertical",["Place on floor"]="Colocar no chão",["Snap to 90 deg"]="Ajustar a 90°",["Auto EXIF rotate"]="Rotação EXIF auto",["Save local copy"]="Salvar cópia local",
+            ["Width (blocks)"]="Largura (blocos)",["Height (0=auto)"]="Altura (0=auto)",["Block size (studs)"]="Tamanho bloco (studs)",["Thickness (studs)"]="Espessura (studs)",["Max colors"]="Máx. cores",["Dithering"]="Dithering",["Brightness"]="Brilho",["Contrast"]="Contraste",["Saturation"]="Saturação",["Alpha cutoff"]="Corte alfa",["Remove background"]="Remover fundo",["Max merge size"]="Tamanho máx. união",
+            ["Material"]="Material",["Decoder"]="Decodificador",["Rotate (deg)"]="Girar (graus)",["Block name"]="Nome do bloco",["DOWNLOAD IMAGE"]="BAIXAR IMAGEM",["PREVIEW"]="PRÉVIA",["Reset image settings"]="Restaurar config. de imagem",["Palette"]="Paleta",["NOTIFICATION HISTORY"]="Histórico de notificações",["TP PREVIEW"]="TP PRÉVIA",["Auto TP preview"]="Auto TP da prévia",["Preview glow"]="Brilho da prévia",
+        },
+    }
+    for lang, t in pairs(EXTRA) do
+        for k, v in pairs(t) do LANG[lang][k] = v end
+    end
+end
+
+local currentLanguage = "English"
+pcall(function()
+    if isfile and isfile(folderPath .. "lang.txt") then
+        local l = readfile(folderPath .. "lang.txt")
+        if LANG[l] then currentLanguage = l end
+    end
+end)
+local function saveLang() pcall(function() writefile(folderPath .. "lang.txt", currentLanguage) end) end
+local function translate(key) return LANG[currentLanguage][key] or key end
+
+-- ================= FIRST-TIME WELCOME PANEL =================
+local ackFile = folderPath .. "welcome_pbmms_ack.txt"
+if not isfile(ackFile) then
+    local WelcomeGUI = Instance.new("ScreenGui")
+    WelcomeGUI.Name = "WelcomeGUI"
+    WelcomeGUI.ResetOnSpawn = false
+    WelcomeGUI.Parent = lp:WaitForChild("PlayerGui")
+    WelcomeGUI.DisplayOrder = 999
+    
+    local WFrame = Instance.new("Frame")
+    WFrame.Size = UDim2.new(0, 420, 0, 280)
+    WFrame.Position = UDim2.new(0.5, -210, 0.5, -140)
+    WFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+    WFrame.BorderSizePixel = 0
+    WFrame.Parent = WelcomeGUI
+    Instance.new("UICorner", WFrame).CornerRadius = UDim.new(0, 12)
+    
+    local WTitle = Instance.new("TextLabel")
+    WTitle.Size = UDim2.new(1, 0, 0, 40)
+    WTitle.BackgroundTransparency = 1
+    WTitle.Text = translate("WelcomeTitle")
+    WTitle.TextColor3 = Color3.fromRGB(0, 200, 255)
+    WTitle.Font = Enum.Font.GothamBold
+    WTitle.TextSize = 18
+    WTitle.Parent = WFrame
+    
+    local WText = Instance.new("TextLabel")
+    WText.Size = UDim2.new(1, -20, 1, -110)
+    WText.Position = UDim2.new(0, 10, 0, 40)
+    WText.BackgroundTransparency = 1
+    WText.Text = translate("WelcomeText")
+    WText.TextColor3 = Color3.new(1,1,1)
+    WText.Font = Enum.Font.Gotham
+    WText.TextSize = 13
+    WText.TextWrapped = true
+    WText.TextYAlignment = Enum.TextYAlignment.Top
+    WText.Parent = WFrame
+    
+    local WTranslateBtn = Instance.new("TextButton")
+    WTranslateBtn.Size = UDim2.new(0.45, 0, 0, 35)
+    WTranslateBtn.Position = UDim2.new(0.03, 0, 1, -45)
+    WTranslateBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+    WTranslateBtn.TextColor3 = Color3.new(1,1,1)
+    WTranslateBtn.Font = Enum.Font.GothamBold
+    WTranslateBtn.TextSize = 13
+    WTranslateBtn.Text = translate("TranslateBtn")
+    WTranslateBtn.Parent = WFrame
+    Instance.new("UICorner", WTranslateBtn).CornerRadius = UDim.new(0, 6)
+    
+    local WAcceptBtn = Instance.new("TextButton")
+    WAcceptBtn.Size = UDim2.new(0.45, 0, 0, 35)
+    WAcceptBtn.Position = UDim2.new(0.52, 0, 1, -45)
+    WAcceptBtn.BackgroundColor3 = Color3.fromRGB(0, 230, 118)
+    WAcceptBtn.TextColor3 = Color3.new(1,1,1)
+    WAcceptBtn.Font = Enum.Font.GothamBold
+    WAcceptBtn.TextSize = 13
+    WAcceptBtn.Text = translate("AcceptBtn")
+    WAcceptBtn.Parent = WFrame
+    Instance.new("UICorner", WAcceptBtn).CornerRadius = UDim.new(0, 6)
+    
+    WTranslateBtn.MouseButton1Click:Connect(function()
+        local langOrder = {"English","Spanish","Portuguese"}
+        local idx = table.find(langOrder, currentLanguage)
+        idx = idx and (idx % #langOrder) + 1 or 1
+        currentLanguage = langOrder[idx]
+        
+        WTitle.Text = translate("WelcomeTitle")
+        WText.Text = translate("WelcomeText")
+        WTranslateBtn.Text = translate("TranslateBtn")
+        WAcceptBtn.Text = translate("AcceptBtn")
+    end)
+    
+    WAcceptBtn.MouseButton1Click:Connect(function()
+        pcall(function() writefile(ackFile, "true") end)
+        saveLang()
+        WelcomeGUI:Destroy()
+    end)
+end
+
+-- ================= MAIN UI =================
+local ScreenGui = Instance.new("ScreenGui", lp.PlayerGui)
+ScreenGui.Name = "PBMMS"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local NotificationContainer = Instance.new("Frame")
+NotificationContainer.Name = "NotificationContainer"
+NotificationContainer.Size = UDim2.new(0, 300, 0, 0)
+NotificationContainer.Position = UDim2.new(0.5, -150, 0, 20)
+NotificationContainer.BackgroundTransparency = 1
+NotificationContainer.Parent = ScreenGui
+NotificationContainer.ZIndex = 999
+do
+    local nl = Instance.new("UIListLayout", NotificationContainer)
+    nl.Padding = UDim.new(0, 6); nl.SortOrder = Enum.SortOrder.LayoutOrder
+end
+
+local notifHistory = {}
+local notifPanelRefresh = nil
+local function showNotification(text, duration, color)
+    duration = duration or 3
+    table.insert(notifHistory, 1, { os.date("%H:%M:%S"), tostring(text) })
+    if #notifHistory > 60 then table.remove(notifHistory) end
+    if notifPanelRefresh then pcall(notifPanelRefresh) end
+    local accent = color or Color3.fromRGB(0, 200, 255)
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, 0, 0, 40)
+    holder.BackgroundTransparency = 1
+    holder.ZIndex = 1000
+    holder.Parent = NotificationContainer
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 1, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(18, 18, 30)
+    frame.BackgroundTransparency = 0.08
+    frame.BorderSizePixel = 0
+    frame.Position = UDim2.new(1.3, 0, 0, 0)
+    frame.ZIndex = 1000
+    frame.Parent = holder
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+    local stroke = Instance.new("UIStroke", frame)
+    stroke.Color = accent; stroke.Thickness = 1.5; stroke.Transparency = 0.2
+    local bar = Instance.new("Frame", frame)
+    bar.Size = UDim2.new(0, 4, 1, -12); bar.Position = UDim2.fromOffset(6, 6)
+    bar.BackgroundColor3 = accent; bar.BorderSizePixel = 0; bar.ZIndex = 1001
+    Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+    local label = Instance.new("TextLabel", frame)
+    label.Size = UDim2.new(1, -24, 1, 0)
+    label.Position = UDim2.new(0, 18, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.new(1,1,1)
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 13
+    label.TextWrapped = true
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.ZIndex = 1001
+    Services.TweenService:Create(frame, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0, 0, 0, 0) }):Play()
+    task.wait(duration)
+    Services.TweenService:Create(frame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(1.3, 0, 0, 0), BackgroundTransparency = 1 }):Play()
+    task.wait(0.35)
+    holder:Destroy()
+end
+
+local function formatTime(seconds)
+    if math.random() < 0.005 then return "1 year" end
+    seconds = math.max(0, math.floor(seconds + 0.5))
+    if seconds < 60 then return seconds .. "s"
+    elseif seconds < 3600 then
+        local m = math.floor(seconds / 60)
+        local s = seconds % 60
+        return s == 0 and m .. "m" or m .. "m " .. s .. "s"
+    else
+        local h = math.floor(seconds / 3600)
+        local m = math.floor((seconds % 3600) / 60)
+        return m == 0 and h .. "h" or h .. "h " .. m .. "m"
+    end
+end
+
+local cam = workspace.CurrentCamera
+local function lockCamera() cam.CameraType = Enum.CameraType.Scriptable end
+local function unlockCamera() cam.CameraType = Enum.CameraType.Custom end
+
+local _cachedPalette = nil
+local function getBrickColorPalette()
+    if _cachedPalette then return _cachedPalette end
+    _cachedPalette = {}
+    for i = 0, 127 do
+        local success, bc = pcall(function() return BrickColor.palette(i) end)
+        if success and bc then table.insert(_cachedPalette, bc) end
+    end
+    if #_cachedPalette == 0 then
+        local fallbacks = {"Really black","Black","Dark stone grey","Medium stone grey","Light stone grey","White","Institutional white","Really red","Bright red","Really blue","Bright blue","Bright green","Earth green","Lime green","Olive","Bright yellow","Bright orange","Nougat","Brick yellow","Reddish brown","Brown","Bright violet","Cyan","Magenta","Pastel green","Navy blue","Dark green","Sand green","Grime","Fossil"}
+        for _, name in ipairs(fallbacks) do
+            local success, bc = pcall(function() return BrickColor.new(name) end)
+            if success and bc then table.insert(_cachedPalette, bc) end
+        end
+    end
+    return _cachedPalette
+end
+
+local function getBestBrickColor(color)
+    local palette = getBrickColorPalette()
+    if #palette == 0 then return BrickColor.new(color) end
+    local maxC = math.max(color.r, color.g, color.b)
+    local minC = math.min(color.r, color.g, color.b)
+    local satInput = maxC > 0 and (maxC - minC) / maxC or 0
+    local isGreyInput = satInput < 0.18
+    local isGreenInput = color.g > color.r * 1.15 and color.g > color.b * 1.15
+    
+    local best = palette[1]
+    local minDist = math.huge
+    for _, bc in ipairs(palette) do
+        local c = bc.Color
+        local dr = color.r - c.r
+        local dg = color.g - c.g
+        local db = color.b - c.b
+        local dist = dr*dr + dg*dg + db*db
+        local bcMax = math.max(c.r, c.g, c.b)
+        local bcMin = math.min(c.r, c.g, c.b)
+        local bcSat = bcMax > 0 and (bcMax - bcMin) / bcMax or 0
+        local isGreyBc = bcSat < 0.18
+        local isGreenBc = c.g > c.r * 1.15 and c.g > c.b * 1.15
+        
+        if isGreyInput and not isGreyBc then dist = dist * 5.0
+        elseif (not isGreyInput) and isGreyBc then dist = dist * 1.3 end
+        if isGreenInput and not isGreenBc then dist = dist * 4.0 end
+        if dist < minDist then minDist = dist; best = bc end
+    end
+    return best
+end
+
+local function getMaterial(name)
+    local ok, m = pcall(function() return Enum.Material[name or "SmoothPlastic"] end)
+    if ok and m then return m end
+    return Enum.Material.SmoothPlastic
+end
+
+local Colors = {
+    Primary = Color3.fromRGB(0, 200, 255),
+    Secondary = Color3.fromRGB(0, 150, 255),
+    Accent = Color3.fromRGB(255, 70, 70),
+    Success = Color3.fromRGB(0, 230, 118),
+    Background = Color3.fromRGB(15, 15, 25),
+    Panel = Color3.fromRGB(25, 25, 40),
+    Dark = Color3.fromRGB(10, 10, 18),
+}
+
+local ProgressFrame = Instance.new("Frame")
+ProgressFrame.Name = "LoadingUI"
+ProgressFrame.Size = UDim2.new(0, 420, 0, 70)
+ProgressFrame.Position = UDim2.new(0.5, -210, 0.5, -35)
+ProgressFrame.BackgroundColor3 = Colors.Dark
+ProgressFrame.BackgroundTransparency = 0.15
+ProgressFrame.BorderSizePixel = 0
+ProgressFrame.Visible = false
+ProgressFrame.Parent = ScreenGui
+ProgressFrame.ZIndex = 50
+Instance.new("UICorner", ProgressFrame).CornerRadius = UDim.new(0, 12)
+
+local Fill = Instance.new("Frame", ProgressFrame)
+Fill.Size = UDim2.new(0, 0, 0, 12)
+Fill.Position = UDim2.new(0, 10, 0, 45)
+Fill.BackgroundColor3 = Colors.Success
+Fill.BorderSizePixel = 0
+Fill.ZIndex = 51
+Instance.new("UICorner", Fill).CornerRadius = UDim.new(0, 6)
+
+local ProgressText = Instance.new("TextLabel", ProgressFrame)
+ProgressText.Size = UDim2.new(1, -60, 0, 30)
+ProgressText.Position = UDim2.new(0, 10, 0, 10)
+ProgressText.BackgroundTransparency = 1
+ProgressText.Text = "loading..."
+ProgressText.TextColor3 = Color3.new(1,1,1)
+ProgressText.Font = Enum.Font.GothamBold
+ProgressText.TextSize = 16
+ProgressText.TextXAlignment = Enum.TextXAlignment.Left
+ProgressText.ZIndex = 52
+
+local CancelBtn = Instance.new("ImageButton", ProgressFrame)
+CancelBtn.Size = UDim2.new(0, 40, 0, 40)
+CancelBtn.Position = UDim2.new(1, -50, 0, 15)
+CancelBtn.BackgroundTransparency = 1
+CancelBtn.Image = "rbxassetid://73586310552988"
+CancelBtn.ZIndex = 60
+Instance.new("UICorner", CancelBtn).CornerRadius = UDim.new(1, 0)
+
+local uploadCancelFlag = false
+CancelBtn.MouseButton1Click:Connect(function()
+    uploadCancelFlag = true
+    ProgressText.Text = "Cancelling..."
+end)
+
+local PreviewFolder = Instance.new("Folder")
+PreviewFolder.Name = "LocalPreview"
+PreviewFolder.Parent = workspace
+
+local SelectionPart = Instance.new("Part")
+SelectionPart.Name = "ZoneBox"
+SelectionPart.Size = Vector3.new(20, 20, 20)
+SelectionPart.Color = Color3.fromRGB(0, 0, 255)
+SelectionPart.Material = Enum.Material.Neon
+SelectionPart.Transparency = 0.6
+SelectionPart.CanCollide = false
+SelectionPart.Anchored = true
+
+local SelectionOutline = Instance.new("SelectionBox")
+SelectionOutline.Name = "Outline"
+SelectionOutline.Color3 = Color3.fromRGB(0, 0, 255)
+SelectionOutline.LineThickness = 0.1
+SelectionOutline.Adornee = nil
+SelectionOutline.Parent = Services.CoreGui
+
+
+local function getRemotes()
+    local f = Services.RS:FindFirstChild("Functions")
+    if f then
+        return { PlaceBlock = f:FindFirstChild("PlaceBlock"), CommitResize = f:FindFirstChild("CommitResize"), CommitMove = f:FindFirstChild("CommitMove"), UpdateBlockSettings = f:FindFirstChild("UpdateBlockSettings"), UpdateBlockLink = f:FindFirstChild("UpdateBlockLink"), GetChildLinks = f:FindFirstChild("GetChildLinks") }
+    end
+    return { PlaceBlock = Services.RS:FindFirstChild("PlaceBlock", true), CommitResize = Services.RS:FindFirstChild("CommitResize", true), CommitMove = Services.RS:FindFirstChild("CommitMove", true), UpdateBlockSettings = Services.RS:FindFirstChild("UpdateBlockSettings", true), UpdateBlockLink = Services.RS:FindFirstChild("UpdateBlockLink", true), GetChildLinks = Services.RS:FindFirstChild("GetChildLinks", true) }
+end
+
+
+local function createPanel(nameKey, size, pos)
+    local Main = Instance.new("Frame")
+    Main.Name = nameKey; Main.Size = size; Main.Position = pos
+    Main.BackgroundColor3 = Colors.Panel; Main.BackgroundTransparency = 0.1; Main.Active = true; Main.Draggable = true
+    Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+    local shadow = Instance.new("ImageLabel", Main); shadow.Size = UDim2.new(1, 10, 1, 10); shadow.Position = UDim2.new(0, -5, 0, -5); shadow.BackgroundTransparency = 1; shadow.Image = "rbxassetid://1316048017"; shadow.ImageColor3 = Color3.new(0,0,0); shadow.ImageTransparency = 0.5; shadow.ZIndex = -1
+    local Header = Instance.new("Frame", Main); Header.Size = UDim2.new(1, 0, 0, 40); Header.BackgroundColor3 = Colors.Secondary; Header.BackgroundTransparency = 0.85
+    Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 12)
+    local Title = Instance.new("TextLabel", Header); Title.Size = UDim2.new(0.8, 0, 1, 0); Title.Position = UDim2.fromOffset(12, 0); Title.Text = translate(nameKey); Title:SetAttribute("TranslationKey", nameKey); Title.TextColor3 = Color3.new(1,1,1); Title.Font = Enum.Font.GothamBold; Title.TextSize = 12; Title.BackgroundTransparency = 1; Title.TextXAlignment = Enum.TextXAlignment.Left
+    local Content = Instance.new("Frame", Main); Content.Name = "Content"; Content.Size = UDim2.new(1, -20, 1, -50); Content.Position = UDim2.fromOffset(10, 45); Content.BackgroundTransparency = 1
+    local MinBtn = Instance.new("TextButton", Header); MinBtn.Size = UDim2.fromOffset(30, 30); MinBtn.Position = UDim2.new(1, -38, 0, 5); MinBtn.Text = "-"; MinBtn.BackgroundColor3 = Color3.fromRGB(40,40,60); MinBtn.TextColor3 = Color3.new(1,1,1); MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 16
+    Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 6)
+    local isMin = false
+    MinBtn.MouseButton1Click:Connect(function()
+        isMin = not isMin; Content.Visible = not isMin; Main:TweenSize(isMin and UDim2.fromOffset(size.X.Offset, 40) or size, "Out", "Quad", 0.3, true); MinBtn.Text = isMin and "+" or "-"; Header.BackgroundTransparency = isMin and 0.95 or 0.85
+    end)
+    return Main, Content
+end
+
+local PanelExplorer, ExpContent = createPanel("FILE MANAGER", UDim2.fromOffset(300, 420), UDim2.new(0.5, -150, 0.5, -210))
+PanelExplorer.Visible = false; PanelExplorer.ZIndex = 100
+
+local ExpNameInput = Instance.new("TextBox", ExpContent); ExpNameInput.Size = UDim2.new(1, 0, 0, 35); ExpNameInput.BackgroundColor3 = Colors.Dark; ExpNameInput.TextColor3 = Color3.new(1,1,1); ExpNameInput.Font = Enum.Font.Gotham; ExpNameInput.TextSize = 12; ExpNameInput.ZIndex = 101
+Instance.new("UICorner", ExpNameInput).CornerRadius = UDim.new(0, 6)
+
+local ExpScroll = Instance.new("ScrollingFrame", ExpContent); ExpScroll.Size = UDim2.new(1, 0, 1, -140); ExpScroll.Position = UDim2.fromOffset(0, 45); ExpScroll.BackgroundColor3 = Colors.Dark; ExpScroll.BackgroundTransparency = 0.5; ExpScroll.ScrollBarThickness = 4; ExpScroll.ZIndex = 101
+Instance.new("UICorner", ExpScroll).CornerRadius = UDim.new(0, 6)
+Instance.new("UIListLayout", ExpScroll).Padding = UDim.new(0, 4)
+
+
+local ExpConfirmBtn = Instance.new("TextButton", ExpContent); ExpConfirmBtn.Size = UDim2.new(0.48, 0, 0, 35); ExpConfirmBtn.Position = UDim2.new(0, 0, 1, -40); ExpConfirmBtn.BackgroundColor3 = Colors.Success; ExpConfirmBtn.TextColor3 = Color3.new(1,1,1); ExpConfirmBtn.Font = Enum.Font.GothamBold; ExpConfirmBtn.TextSize = 12; ExpConfirmBtn.ZIndex = 101
+Instance.new("UICorner", ExpConfirmBtn).CornerRadius = UDim.new(0, 6)
+ExpConfirmBtn:SetAttribute("TranslationKey", "SAVE MAP")
+
+local ExpCancelBtn = Instance.new("TextButton", ExpContent); ExpCancelBtn.Size = UDim2.new(0.48, 0, 0, 35); ExpCancelBtn.Position = UDim2.new(0.52, 0, 1, -40); ExpCancelBtn.BackgroundColor3 = Colors.Accent; ExpCancelBtn.TextColor3 = Color3.new(1,1,1); ExpCancelBtn.Font = Enum.Font.GothamBold; ExpCancelBtn.TextSize = 12; ExpCancelBtn.ZIndex = 101
+Instance.new("UICorner", ExpCancelBtn).CornerRadius = UDim.new(0, 6)
+ExpCancelBtn:SetAttribute("TranslationKey", "CANCEL")
+
+local expCallback = nil
+ExpCancelBtn.MouseButton1Click:Connect(function() PanelExplorer.Visible = false end)
+ExpConfirmBtn.MouseButton1Click:Connect(function() PanelExplorer.Visible = false; if expCallback then expCallback(ExpNameInput.Text) end end)
+
+local function refreshFileList()
+    for _, v in ipairs(ExpScroll:GetChildren()) do if v:IsA("TextButton") then v:Destroy() end end
+    local files = {}
+    if listfiles then
+        pcall(function()
+            for _, file in ipairs(listfiles(folderPath)) do
+                local name = file:match("([^/\\]+)%.json$")
+                if name and isfile(file) then
+                    local sizeKb = 0; pcall(function() sizeKb = string.len(readfile(file)) / 1024 end)
+                    table.insert(files, {name = name, size = string.format("%.1f KB", sizeKb)})
+                end
+            end
+        end)
+    end
+    for _, f in ipairs(files) do
+        local btn = Instance.new("TextButton", ExpScroll)
+        btn.Size = UDim2.new(1, 0, 0, 28); btn.BackgroundColor3 = Colors.Dark; btn.BackgroundTransparency = 0.5; btn.TextColor3 = Color3.new(1,1,1); btn.Text = f.name .. " (" .. f.size .. ")"; btn.Font = Enum.Font.Gotham; btn.TextSize = 11; btn.ZIndex = 102
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+        btn.MouseButton1Click:Connect(function() ExpNameInput.Text = f.name end)
+    end
+    ExpScroll.CanvasSize = UDim2.new(0, 0, 0, #files * 32)
+end
+
+local function openFileManager(mode, defaultText, callback)
+    PanelExplorer.Parent = ScreenGui
+    ExpScroll.Size = UDim2.new(1, 0, 1, -95)
+    ExpConfirmBtn:SetAttribute("TranslationKey", mode == "SAVE" and "SAVE MAP" or "SELECT MAP")
+    ExpNameInput.Text = defaultText; expCallback = callback; refreshFileList(); PanelExplorer.Visible = true
+    ExpConfirmBtn.Text = translate(ExpConfirmBtn:GetAttribute("TranslationKey"))
+end
+
+local currentPreviewModel = nil
+local previewData, uploading = nil, false
+local arcHandle, posHandle, scaleHandle, boundingPart = nil, nil, nil, nil
+
+local function cleanupHandles()
+    if arcHandle then arcHandle:Destroy(); arcHandle = nil end
+    if posHandle then posHandle:Destroy(); posHandle = nil end
+    if scaleHandle then scaleHandle:Destroy(); scaleHandle = nil end
+    if boundingPart then boundingPart:Destroy(); boundingPart = nil end
+    SelectionOutline.Adornee = nil; unlockCamera()
+end
+
+local function updateBoundingPart()
+    if not currentPreviewModel then return end
+    if boundingPart then boundingPart:Destroy() end
+    local cnf, size = currentPreviewModel:GetBoundingBox()
+    boundingPart = Instance.new("Part"); boundingPart.Name = "RMS_BoundingBox"; boundingPart.Transparency = 1; boundingPart.CanCollide = false; boundingPart.Anchored = true
+    boundingPart.Size = size; boundingPart.CFrame = cnf; boundingPart.Parent = currentPreviewModel
+end
+
+-- Teletransporta el preview (su centro) a una posicion fija. No toca el servidor: solo mueve el preview local,
+-- y el upload usa las anclas del preview, asi que construye en la nueva posicion.
+local TPX = { pos = Vector3.new(-2.25, -2.25, 2.25) }
+function TPX.go(silent)
+    if not currentPreviewModel or not currentPreviewModel.Parent then
+        if not silent then task.spawn(showNotification, "No preview loaded", 2, Colors.Accent) end
+        return false
+    end
+    if uploading and not silent then task.spawn(showNotification, "Upload in progress", 2, Colors.Accent); return false end
+    local bbCF = currentPreviewModel:GetBoundingBox()
+    currentPreviewModel:PivotTo(currentPreviewModel:GetPivot() + (TPX.pos - bbCF.Position))
+    if not silent then
+        task.spawn(showNotification, "Preview -> " .. tostring(TPX.pos.X) .. ", " .. tostring(TPX.pos.Y) .. ", " .. tostring(TPX.pos.Z), 2, Colors.Success)
+    end
+    return true
+end
+
+local function activateZoneScale()
+    if not SelectionPart.Parent then showNotification(translate("Spawn zone first!"), 2, Colors.Accent); return end
+    if scaleHandle then scaleHandle:Destroy(); scaleHandle = nil end
+    scaleHandle = Instance.new("Handles"); scaleHandle.Parent = ScreenGui; scaleHandle.Adornee = SelectionPart; scaleHandle.Style = Enum.HandlesStyle.Resize; scaleHandle.Color3 = Color3.fromRGB(0, 200, 255)
+    local lastDist = 0
+    scaleHandle.MouseButton1Down:Connect(function() lockCamera() end)
+    scaleHandle.MouseDrag:Connect(function(face, distance)
+        local snapped = math.floor(distance + 0.5); local delta = snapped - lastDist
+        if delta == 0 then return end
+        local normalId = Vector3.FromNormalId(face)
+        SelectionPart.Size = SelectionPart.Size + (Vector3.new(math.abs(normalId.X), math.abs(normalId.Y), math.abs(normalId.Z)) * delta)
+        SelectionPart.CFrame = SelectionPart.CFrame * CFrame.new(normalId * (delta / 2))
+        lastDist = snapped
+    end)
+    scaleHandle.MouseButton1Up:Connect(function() lastDist = 0; unlockCamera() end)
+    showNotification(translate("Resize Active"), 1.5, Colors.Success)
+end
+
+local settings = {
+    fastUpload = true,
+    parallel = 8,
+    disableInvisible = false, dontBuildInvBlocks = false, buildDelay = 0.05,
+    autoClearPreview = false, showWarnings = true, searchTimeout = 20,
+    previewTransparency = 0.5, saveInvLights = true, loadInvLights = true,
+    saveLinks = true, loadLinks = true, applyLinkCfg = true,
+    includeConnectedLinks = false, verifyLinks = false, realLinkPreview = true,
+    autoTPPreview = false, previewGlow = true,
+    -- IMAGE TO BLOCKS
+    imgWidth = 64, imgHeight = 0, imgPixelSize = 1, imgDepth = 1,
+    imgMaxColors = 128, imgDither = 0, imgBrightness = 0, imgContrast = 1, imgSaturation = 1,
+    imgAlphaCut = 0.5, imgBgTol = 0, imgMaxSpan = 64,
+    imgMerge = true, imgGray = false, imgFlipH = false, imgFlipV = false,
+    imgFloor = false, imgSnapYaw = true, imgAutoExif = true, imgSaveCopy = true,
+    imgRot = 0, imgBlock = "Block", imgMaterial = "SmoothPlastic", imgDecoder = "Auto", imgPalette = "Full",
+}
+local DEFAULTS = {}
+for k, v in pairs(settings) do DEFAULTS[k] = v end
+
+-- ================= BLOQUES NORMALES (Links / Audio se ignoran por completo) =================
+local function buildRoot() return workspace:FindFirstChild("BuildModel") or workspace:FindFirstChild("LoadedMap") end
+
+local SKIP_FOLDERS = { Links = true, Audio = true }
+local skipNames = {}
+do
+    local b = Services.RS:FindFirstChild("Blocks")
+    if b then
+        for fname in pairs(SKIP_FOLDERS) do
+            local f = b:FindFirstChild(fname)
+            if f then for _, c in ipairs(f:GetChildren()) do skipNames[c.Name] = true end end
+        end
+    end
+end
+
+-- Un Model se ignora si su plantilla esta en Blocks.Links / Blocks.Audio o si tiene Configuration.Link
+local ignoredYes = setmetatable({}, { __mode = "k" })
+local function isGate(m)
+    if not m:IsA("Model") then return false end
+    if ignoredYes[m] then return true end
+    local r = skipNames[m.Name] == true
+    if not r then
+        local conf = m:FindFirstChild("Configuration")
+        r = (conf ~= nil) and (conf:FindFirstChild("Link") ~= nil)
+    end
+    if r then ignoredYes[m] = true end
+    return r
+end
+
+local function isGatePart(p)
+    local x = p.Parent
+    while x and x ~= workspace do
+        if isGate(x) then return true end
+        x = x.Parent
+    end
+    return false
+end
+
+local function underSkipFolder(inst, blocks)
+    local x = inst
+    while x and x.Parent ~= blocks do x = x.Parent end
+    return x ~= nil and SKIP_FOLDERS[x.Name] == true
+end
+
+-- Plantilla real: ReplicatedStorage.Blocks.<Categoria>.<Nombre>.<Nombre> (nunca en Links/Audio)
+local tplCache = {}
+local function findTemplate(name)
+    local hit = tplCache[name]
+    if hit ~= nil then return hit or nil end
+    local blocks = Services.RS:FindFirstChild("Blocks")
+    if not blocks then return nil end
+    local found = nil
+    -- 1) bloques de evento/tienda: ReplicatedStorage.SpecialBlocks.<Pack>.<Categoria>.<Nombre>.<Nombre>
+    --    (es la plantilla que usa el juego al colocarlos; con la de Blocks el servidor no responde)
+    for _, rootName in ipairs({ "SpecialBlocks", "SecretBlocks" }) do
+        local sb = Services.RS:FindFirstChild(rootName)
+        if sb and not found then
+            for _, v in ipairs(sb:GetDescendants()) do
+                if v.Name == name and v:IsA("Model") and v.Parent and v.Parent.Name == name then found = v; break end
+            end
+        end
+    end
+    -- 2) bloques normales: ReplicatedStorage.Blocks.<Categoria>.<Nombre>.<Nombre>
+    for _, cat in ipairs(found and {} or blocks:GetChildren()) do
+        do
+            local h = cat:FindFirstChild(name)
+            local t = h and h:FindFirstChild(name)
+            if t and t:IsA("Model") then found = t; break end
+        end
+    end
+    if not found then
+        local any = nil
+        for _, v in ipairs(blocks:GetDescendants()) do
+            if v.Name == name and v:IsA("Model") then
+                if v.Parent and v.Parent.Name == name then found = v; break end
+                any = any or v
+            end
+        end
+        found = found or any
+    end
+    if not found then
+        -- ultimo recurso: cualquier otra carpeta de ReplicatedStorage (ej. bloques de desarrollador)
+        for _, top in ipairs(Services.RS:GetChildren()) do
+            if top ~= blocks and top.Name ~= "Functions" and (top:IsA("Folder") or top:IsA("Model")) then
+                for _, v in ipairs(top:GetDescendants()) do
+                    if v.Name == name and v:IsA("Model") and v.Parent and v.Parent.Name == name then found = v; break end
+                end
+                if found then break end
+            end
+        end
+    end
+    tplCache[name] = found or false
+    return found
+end
+
+-- ================= DUMP BLOCKS =================
+local function r3(n)
+    local s = string.format("%.3f", n)
+    s = s:gsub("0+$", "")
+    s = s:gsub("%.$", "")
+    if s == "-0" then s = "0" end
+    return s
+end
+local function fmtV3(v) return r3(v.X) .. ", " .. r3(v.Y) .. ", " .. r3(v.Z) end
+local function fmtCF(cf)
+    local rx, ry, rz = cf:ToOrientation()
+    return "pos(" .. fmtV3(cf.Position) .. ") rot(" .. r3(math.deg(rx)) .. ", " .. r3(math.deg(ry)) .. ", " .. r3(math.deg(rz)) .. ")"
+end
+
+local function dumpVal(v, depth)
+    depth = depth or 0
+    local t = typeof(v)
+    if t == "number" then return r3(v)
+    elseif t == "string" then return '"' .. v .. '"'
+    elseif t == "boolean" or t == "nil" then return tostring(v)
+    elseif t == "Instance" then return "<" .. v:GetFullName() .. ">"
+    elseif t == "table" then
+        if depth > 2 then return "{...}" end
+        local parts = {}
+        for k, x in pairs(v) do parts[#parts + 1] = "[" .. dumpVal(k, depth + 1) .. "]=" .. dumpVal(x, depth + 1) end
+        return "{" .. table.concat(parts, ", ") .. "}"
+    end
+    return tostring(v) .. "(" .. t .. ")"
+end
+
+local function attrStr(inst)
+    local a = inst:GetAttributes()
+    if next(a) == nil then return "" end
+    return " attrs=" .. dumpVal(a)
+end
+
+local function relBase(inst)
+    if inst:IsA("Model") then return inst:GetPivot() end
+    if inst:IsA("BasePart") then return inst.CFrame end
+    return CFrame.new()
+end
+
+local function extraProps(x)
+    local s = ""
+    pcall(function()
+        if x:IsA("BasePart") then
+            if x:IsA("Part") then s = s .. " shape=" .. x.Shape.Name end
+            if x:IsA("MeshPart") then s = s .. " mesh=" .. tostring(x.MeshId) end
+            s = s .. " transp=" .. r3(x.Transparency) .. " collide=" .. tostring(x.CanCollide) .. " anch=" .. tostring(x.Anchored) .. " mat=" .. x.Material.Name
+        elseif x:IsA("Light") then
+            s = s .. " bright=" .. r3(x.Brightness) .. " range=" .. r3(x.Range) .. " color=" .. tostring(x.Color)
+        elseif x:IsA("SpecialMesh") then
+            s = s .. " meshType=" .. x.MeshType.Name .. " scale(" .. fmtV3(x.Scale) .. ")"
+        elseif x:IsA("ValueBase") then
+            s = s .. " = " .. dumpVal(x.Value)
+        elseif x:IsA("Sound") then
+            s = s .. " id=" .. tostring(x.SoundId)
+        end
+    end)
+    return s
+end
+
+local function treeLines(inst, lines, cap)
+    local inv = relBase(inst):Inverse()
+    local count, truncated = 0, false
+    local function visit(x, depth)
+        if count >= cap then truncated = true; return end
+        count = count + 1
+        local s = string.rep("  ", depth) .. x.ClassName .. " '" .. x.Name .. "'"
+        if x:IsA("BasePart") then
+            s = s .. " size(" .. fmtV3(x.Size) .. ") rel " .. fmtCF(inv * x.CFrame)
+        end
+        s = s .. extraProps(x)
+        lines[#lines + 1] = s
+        if depth > 0 and x.Name == "Configuration" then
+            lines[#lines + 1] = string.rep("  ", depth + 1) .. "(contents: see CONFIGURATION)"
+            return
+        end
+        for _, c in ipairs(x:GetChildren()) do visit(c, depth + 1) end
+    end
+    visit(inst, 0)
+    if truncated then lines[#lines + 1] = "... tree truncated at " .. cap .. " instances" end
+end
+
+local function configLines(m, lines)
+    local conf = m:FindFirstChild("Configuration")
+    if not conf then lines[#lines + 1] = "  (no Configuration)"; return end
+    lines[#lines + 1] = "  Configuration" .. attrStr(conf)
+    local function visit(x, depth)
+        local s = string.rep("  ", depth) .. x.ClassName .. " '" .. x.Name .. "'"
+        if x:IsA("ValueBase") then
+            s = s .. " = " .. dumpVal(x.Value)
+            if x:IsA("ObjectValue") then
+                local sel = x.Value
+                if typeof(sel) == "Instance" and sel:IsDescendantOf(x) then
+                    s = s .. "  [DROPDOWN, selected option '" .. sel.Name .. "']"
+                elseif #x:GetChildren() > 0 then
+                    s = s .. "  [has child options; selection is not one of them]"
+                end
+            end
+        end
+        s = s .. attrStr(x)
+        lines[#lines + 1] = s
+        for _, c in ipairs(x:GetChildren()) do visit(c, depth + 1) end
+    end
+    for _, c in ipairs(conf:GetChildren()) do visit(c, 2) end
+end
+
+local function partIndex(inst)
+    local counts, map = {}, {}
+    for _, p in ipairs(inst:GetDescendants()) do
+        if p:IsA("BasePart") then
+            counts[p.Name] = (counts[p.Name] or 0) + 1
+            map[p.Name] = p
+        end
+    end
+    return counts, map
+end
+
+-- Partes con nombre unico (en modelo y plantilla) cuyo tamano o posicion relativa difiere de la plantilla
+local function diffAgainst(inst, tc, tm, tinv)
+    local mc, mm = partIndex(inst)
+    local inv = relBase(inst):Inverse()
+    local out = {}
+    for name, p in pairs(mm) do
+        if mc[name] == 1 and tc[name] == 1 then
+            local tp = tm[name]
+            local sizeDiff = (tp.Size - p.Size).Magnitude > 0.01
+            local relCF, trel = inv * p.CFrame, tinv * tp.CFrame
+            local posDiff = (relCF.Position - trel.Position).Magnitude > 0.01
+            if sizeDiff or posDiff then
+                out[name] = { size = sizeDiff, pos = posDiff, s = p.Size, ts = tp.Size, rel = relCF, trel = trel }
+            end
+        end
+    end
+    return out, mc
+end
+
+local dumping = false
+local function dumpBlocks(onlySpecial)
+    if dumping then showNotification("Dump already running", 2, Colors.Accent); return end
+    local root = buildRoot()
+    if not root then showNotification("No BuildModel found", 2, Colors.Accent); return end
+    dumping = true
+    task.spawn(function()
+        local resultMsg, resultColor = "Dump: PiggyMaps/blocks_dump.txt", Colors.Success
+        local okRun, errRun = pcall(function()
+            local lines = {}
+            local function L(s) lines[#lines + 1] = s end
+            local groupsM, orderM, groupsO, orderO = {}, {}, {}, {}
+            local ignored, total = 0, 0
+            for _, c in ipairs(root:GetChildren()) do
+                total = total + 1
+                if c:IsA("Model") then
+                    if isGate(c) then
+                        ignored = ignored + 1
+                    elseif onlySpecial and (function()
+                            local t = findTemplate(c.Name)
+                            local b = Services.RS:FindFirstChild("Blocks")
+                            return t and b and t:IsDescendantOf(b)
+                        end)() then
+                        -- tipo normal (en Blocks): se omite en el dump de especiales
+                    else
+                        local g = groupsM[c.Name]
+                        if not g then g = {}; groupsM[c.Name] = g; orderM[#orderM + 1] = c.Name end
+                        g[#g + 1] = c
+                    end
+                else
+                    local key = c.ClassName .. "|" .. c.Name
+                    local g = groupsO[key]
+                    if not g then g = {}; groupsO[key] = g; orderO[#orderO + 1] = key end
+                    g[#g + 1] = c
+                end
+            end
+            table.sort(orderM); table.sort(orderO)
+
+            local okD, ds = pcall(os.date, "%Y-%m-%d %H:%M:%S")
+            L("PBMMS blocks dump " .. (okD and ds or ""))
+            L("Root: " .. root:GetFullName() .. " (" .. root.ClassName .. ")")
+            L("Children: " .. total .. " | Model types: " .. #orderM .. " | non-Model types: " .. #orderO .. " | ignored link/audio models: " .. ignored)
+
+            if not onlySpecial then
+            L("")
+            L("##### TEMPLATE CATALOG: ReplicatedStorage.Blocks.<Category>.<Name>.<Name> #####")
+            local blocks = Services.RS:FindFirstChild("Blocks")
+            if blocks then
+                for _, cat in ipairs(blocks:GetChildren()) do
+                    if SKIP_FOLDERS[cat.Name] then
+                        L("[" .. cat.Name .. "] (links/audio templates: " .. #cat:GetChildren() .. " templates)")
+                    else
+                        local names = {}
+                        for _, h in ipairs(cat:GetChildren()) do
+                            local inner = h:FindFirstChild(h.Name)
+                            names[#names + 1] = "'" .. h.Name .. "'" .. (inner and ("<" .. inner.ClassName .. ">") or "<NO INNER>")
+                        end
+                        L("[" .. cat.Name .. "] " .. #names .. ": " .. table.concat(names, ", "))
+                    end
+                end
+            else
+                L("Blocks folder not found")
+            end
+
+            end
+            L("")
+            L("##### SPECIAL / SECRET BLOCK PACKS: ReplicatedStorage.<SpecialBlocks|SecretBlocks>.<Pack>...<Name>.<Name> #####")
+            for _, rootName in ipairs({ "SpecialBlocks", "SecretBlocks" }) do
+                local sbf = Services.RS:FindFirstChild(rootName)
+                if sbf then
+                    for _, pack in ipairs(sbf:GetChildren()) do
+                        local names = {}
+                        for _, v in ipairs(pack:GetDescendants()) do
+                            if v:IsA("Model") and v.Parent and v.Parent.Name == v.Name then names[#names + 1] = v.Name end
+                        end
+                        L("[" .. rootName .. "." .. pack.Name .. "] " .. #names .. ": " .. table.concat(names, ", "))
+                    end
+                else
+                    L(rootName .. " folder not found")
+                end
+            end
+
+            L("")
+            L("##### MODEL TYPES IN " .. root.Name .. " #####")
+            for idx, name in ipairs(orderM) do
+                local g = groupsM[name]
+                local tpl = findTemplate(name)
+                L("")
+                L("================================================================")
+                L("TYPE '" .. name .. "'  instances=" .. #g)
+                L("TEMPLATE: " .. (tpl and tpl:GetFullName() or "NOT FOUND"))
+                local tc, tm, tinv = nil, nil, nil
+                if tpl then
+                    tc, tm = partIndex(tpl)
+                    tinv = relBase(tpl):Inverse()
+                    L("TEMPLATE PARTS (BasePart descendants):")
+                    local plist = {}
+                    for _, p in ipairs(tpl:GetDescendants()) do
+                        if p:IsA("BasePart") then
+                            plist[#plist + 1] = "  '" .. p.Name .. "' size(" .. fmtV3(p.Size) .. ") rel " .. fmtCF(tinv * p.CFrame)
+                        end
+                    end
+                    for i = 1, math.min(#plist, 60) do L(plist[i]) end
+                    if #plist > 60 then L("  ... " .. (#plist - 60) .. " more parts") end
+                end
+
+                local sample, bestN = g[1], -1
+                local stat, nonUnique, onlyModel = {}, {}, {}
+                local scan = math.min(#g, 300)
+                if tpl then
+                    for i = 1, scan do
+                        local inst = g[i]
+                        local d, mc = diffAgainst(inst, tc, tm, tinv)
+                        local n = 0
+                        for pname, e in pairs(d) do
+                            n = n + 1
+                            local st = stat[pname]
+                            if not st then st = { size = 0, pos = 0 }; stat[pname] = st end
+                            if e.size then
+                                st.size = st.size + 1
+                                if not st.exS then st.exS = e end
+                            end
+                            if e.pos then
+                                st.pos = st.pos + 1
+                                if not st.exP then st.exP = e end
+                            end
+                        end
+                        for pname, cnt in pairs(mc) do
+                            if tc[pname] == nil then
+                                onlyModel[pname] = (onlyModel[pname] or 0) + 1
+                            elseif cnt > 1 or tc[pname] > 1 then
+                                nonUnique[pname] = { cnt, tc[pname] }
+                            end
+                        end
+                        if n > bestN then bestN = n; sample = inst end
+                    end
+                end
+
+                L("DIFF vs TEMPLATE (unique part names only; scanned " .. scan .. " of " .. #g .. " instances):")
+                if not tpl then
+                    L("  (no template to compare)")
+                else
+                    local names = {}
+                    for pname in pairs(stat) do names[#names + 1] = pname end
+                    table.sort(names)
+                    if #names == 0 then L("  no unique part differs in size or relative position (block looks fixed-size)") end
+                    for _, pname in ipairs(names) do
+                        local st = stat[pname]
+                        local s = "  '" .. pname .. "': size differs in " .. st.size .. "/" .. scan .. ", rel-pos differs in " .. st.pos .. "/" .. scan
+                        if st.exS then
+                            s = s .. " | e.g. size(" .. fmtV3(st.exS.s) .. ") vs tpl(" .. fmtV3(st.exS.ts) .. ") rel " .. fmtCF(st.exS.rel) .. " vs tpl " .. fmtCF(st.exS.trel)
+                        elseif st.exP then
+                            s = s .. " | e.g. rel " .. fmtCF(st.exP.rel) .. " vs tpl " .. fmtCF(st.exP.trel)
+                        end
+                        L(s)
+                    end
+                    local nu = {}
+                    for pname in pairs(nonUnique) do nu[#nu + 1] = pname end
+                    table.sort(nu)
+                    for _, pname in ipairs(nu) do
+                        L("  NON-UNIQUE name '" .. pname .. "': model x" .. nonUnique[pname][1] .. " / template x" .. nonUnique[pname][2])
+                    end
+                    local om = {}
+                    for pname in pairs(onlyModel) do om[#om + 1] = pname end
+                    table.sort(om)
+                    for _, pname in ipairs(om) do
+                        L("  part '" .. pname .. "' exists in model but not in template (" .. onlyModel[pname] .. " instances)")
+                    end
+                end
+
+                local okP, pv = pcall(function() return sample:GetPivot() end)
+                L("SAMPLE: " .. sample:GetFullName() .. " pivot(world) " .. (okP and fmtCF(pv) or "?") .. " PrimaryPart=" .. (sample.PrimaryPart and sample.PrimaryPart.Name or "nil") .. ((tpl and bestN >= 0) and (" | differing parts in sample: " .. bestN) or ""))
+                local a = attrStr(sample)
+                L("MODEL" .. (a ~= "" and a or " attrs=(none)"))
+                L("TREE (rel = CFrame relative to model pivot):")
+                treeLines(sample, lines, onlySpecial and 150 or 400)
+                L("CONFIGURATION:")
+                configLines(sample, lines)
+                if idx % 5 == 0 then task.wait() end
+            end
+
+            L("")
+            L("##### NON-MODEL CHILDREN OF " .. root.Name .. " #####")
+            if #orderO == 0 then L("(none)") end
+            for _, key in ipairs(orderO) do
+                local g = groupsO[key]
+                local s0 = g[1]
+                L("")
+                L("=== " .. s0.ClassName .. " '" .. s0.Name .. "' x" .. #g)
+                if s0:IsA("BasePart") then L("world " .. fmtCF(s0.CFrame)) end
+                local a = attrStr(s0)
+                L("ATTRS:" .. (a ~= "" and a or " (none)"))
+                treeLines(s0, lines, 60)
+            end
+
+            local txt = table.concat(lines, "\n")
+            local okW, errW = pcall(function() writefile(folderPath .. (onlySpecial and "blocks_dump_special.txt" or "blocks_dump.txt"), txt) end)
+            if okW then
+                resultMsg = "Dump: PiggyMaps/" .. (onlySpecial and "blocks_dump_special.txt" or "blocks_dump.txt") .. " (" .. #orderM .. " types, " .. string.format("%.1f", #txt / 1024) .. " KB)"
+            else
+                resultMsg = "Dump write error: " .. tostring(errW); resultColor = Colors.Accent
+            end
+        end)
+        if not okRun then
+            warn("PBMMS dump error: " .. tostring(errRun))
+            resultMsg = "Dump error: " .. tostring(errRun); resultColor = Colors.Accent
+        end
+        dumping = false
+        showNotification(resultMsg, 4, resultColor)
+    end)
+end
+
+-- ================= LINKS (compuertas, triggers, audio) =================
+local function gateOf(p)
+    local x = p.Parent
+    while x and x ~= workspace do
+        if isGate(x) then return x end
+        x = x.Parent
+    end
+    return nil
+end
+
+-- Referencia de colocacion: MouseFilterPart si existe (compuertas), si no el pivote del modelo
+local function gateLike(m, name)
+    if skipNames[name or m.Name] then return true end
+    local conf = m:FindFirstChild("Configuration")
+    return conf ~= nil and conf:FindFirstChild("Link") ~= nil
+end
+local function refCF(m, name)
+    if gateLike(m, name) then
+        local mf = m:FindFirstChild("MouseFilterPart")
+        if mf and mf:IsA("BasePart") then return mf.CFrame end
+    end
+    return m:GetPivot()
+end
+
+-- Partes (BasePart) en orden estable; hay nombres repetidos (ColorPart x5 en Stairs), asi que se identifican por indice
+local function basePartList(inst)
+    local t = {}
+    for _, x in ipairs(inst:GetDescendants()) do
+        if x:IsA("BasePart") and x.Name ~= "MouseFilterPart" then t[#t + 1] = x end
+    end
+    return t
+end
+local function resolvePart(p, list, counts, map)
+    if p.i then
+        local o = list[p.i]
+        if o and o.Name == p.n then return o end
+        return nil
+    end
+    if counts[p.n] == 1 then return map[p.n] end
+    return nil
+end
+
+-- InvokeServer con timeout: si el servidor no responde no se congela el guardado
+local gclFails = 0
+local function callTimeout(remote, timeout, ...)
+    local args = table.pack(...)
+    local done, ok, res = false, false, nil
+    task.spawn(function()
+        ok, res = pcall(function() return remote:InvokeServer(table.unpack(args, 1, args.n)) end)
+        done = true
+    end)
+    local t0 = tick()
+    while not done and tick() - t0 < timeout do task.wait(0.03) end
+    return done and ok, res, done
+end
+
+local function readTargets(g)
+    local out, seen = {}, {}
+    local conf = g:FindFirstChild("Configuration")
+    local link = conf and conf:FindFirstChild("Link")
+    if not link then return out end
+    local function add(x)
+        local t = (typeof(x) == "Instance") and (isGate(x) and x or gateOf(x)) or nil
+        if t and t ~= g and not seen[t] then seen[t] = true; out[#out + 1] = t end
+    end
+    local gcl = getRemotes().GetChildLinks
+    if gcl and gclFails < 3 then
+        local ok, res, done = callTimeout(gcl, 1.5, g)
+        if done then gclFails = 0 else gclFails = gclFails + 1 end
+        if ok and type(res) == "table" then
+            for _, v in pairs(res) do add(v) end
+        end
+    end
+    if link:IsA("ObjectValue") then add(link.Value) end
+    for _, v in ipairs(link:GetDescendants()) do
+        if v:IsA("ObjectValue") then add(v.Value) end
+    end
+    return out
+end
+
+-- ================= FIN BLOQUES / DUMP =================
+
+local PanelSettings, SetContent = createPanel("SETTINGS", UDim2.fromOffset(300, 740), UDim2.new(0.5, -150, 0.5, -370))
+PanelSettings.Parent = ScreenGui; PanelSettings.Visible = false
+local toggleButtons = {}
+local sliderSetters, sliderLabels, cycleRefreshers = {}, {}, {}
+
+local function createToggle(parent, y, key, labelKey)
+    local lbl = Instance.new("TextLabel", parent); lbl.Size = UDim2.new(0.6, 0, 0, 28); lbl.Position = UDim2.fromOffset(0, y); lbl.Text = translate(labelKey); lbl:SetAttribute("TranslationKey", labelKey); lbl.TextColor3 = Color3.new(1,1,1); lbl.BackgroundTransparency = 1; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 12; lbl.TextXAlignment = Enum.TextXAlignment.Left
+    local btn = Instance.new("TextButton", parent); btn.Size = UDim2.new(0.3, 0, 0, 28); btn.Position = UDim2.new(0.7, 0, 0, y); btn.Text = settings[key] and translate("ON") or translate("OFF"); btn.BackgroundColor3 = settings[key] and Colors.Success or Colors.Accent; btn.TextColor3 = Color3.new(1,1,1); btn.Font = Enum.Font.GothamBold; btn.TextSize = 11
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    table.insert(toggleButtons, {btn = btn, key = key})
+    btn.MouseButton1Click:Connect(function() settings[key] = not settings[key]; btn.Text = settings[key] and translate("ON") or translate("OFF"); btn.BackgroundColor3 = settings[key] and Colors.Success or Colors.Accent end)
+end
+
+-- decimals: cantidad de decimales mostrados (0 = enteros). Cada slider registra su setter para que "Reset settings" lo actualice.
+local function createSlider(parent, y, key, labelKey, minVal, maxVal, decimals)
+    decimals = decimals or 2
+    local fmt = "%." .. decimals .. "f"
+    local function fmtv(v) return string.format(fmt, v) end
+    local lbl = Instance.new("TextLabel", parent); lbl.Size = UDim2.new(0.5, 0, 0, 28); lbl.Position = UDim2.fromOffset(0, y); lbl.Text = translate(labelKey) .. ": " .. fmtv(settings[key]); lbl.TextColor3 = Color3.new(1,1,1); lbl.BackgroundTransparency = 1; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 12; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.TextTruncate = Enum.TextTruncate.AtEnd
+    sliderLabels[#sliderLabels + 1] = { lbl = lbl, labelKey = labelKey, key = key, fmt = fmt }
+    local track = Instance.new("Frame", parent); track.Size = UDim2.new(0.3, 0, 0, 18); track.Position = UDim2.new(0.55, 0, 0, y + 5); track.BackgroundColor3 = Colors.Dark; Instance.new("UICorner", track).CornerRadius = UDim.new(0, 5)
+    local fill = Instance.new("Frame", track); fill.BackgroundColor3 = Colors.Primary; fill.Size = UDim2.new(math.clamp((settings[key] - minVal) / (maxVal - minVal), 0, 1), 0, 1, 0); Instance.new("UICorner", fill).CornerRadius = UDim.new(0, 5)
+    local box = Instance.new("TextBox", parent); box.Size = UDim2.new(0.15, 0, 0, 28); box.Position = UDim2.new(0.85, 0, 0, y); box.Text = fmtv(settings[key]); box.BackgroundColor3 = Colors.Dark; box.TextColor3 = Color3.new(1,1,1); box.Font = Enum.Font.Gotham; box.TextSize = 11; Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+    local drag = false
+    local function setVal(v)
+        v = math.clamp(v, minVal, maxVal)
+        if decimals == 0 then v = math.floor(v + 0.5) end
+        settings[key] = v; fill.Size = UDim2.new((v - minVal) / (maxVal - minVal), 0, 1, 0); box.Text = fmtv(v); lbl.Text = translate(labelKey) .. ": " .. fmtv(v)
+    end
+    sliderSetters[key] = setVal
+    local function isPress(i) return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch end
+    local function isMove(i) return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch end
+    track.InputBegan:Connect(function(i) if isPress(i) then drag = true; local r = math.clamp((i.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1); setVal(minVal + r * (maxVal - minVal)) end end)
+    track.InputEnded:Connect(function(i) if isPress(i) then drag = false end end)
+    Services.UserInput.InputChanged:Connect(function(i) if drag and isMove(i) then local r = math.clamp((i.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1); setVal(minVal + r * (maxVal - minVal)) end end)
+    box.FocusLost:Connect(function() local n = tonumber(box.Text); if n then setVal(n) else box.Text = fmtv(settings[key]) end end)
+end
+
+local yOff = 5
+for _, pair in ipairs({ {"fastUpload","Fast upload (parallel)"},{"disableInvisible","Disable invisible blocks"},{"dontBuildInvBlocks","Dont Build InvBlocks"},{"autoClearPreview","Auto-clear preview"},{"showWarnings","Show warnings"},{"saveInvLights","Save InvLights?"},{"loadInvLights","Load InvLights?"},{"saveLinks","Save Links?"},{"loadLinks","Load Links?"},{"applyLinkCfg","Apply link config?"},{"includeConnectedLinks","Include outside links?"},{"verifyLinks","Verify links (slower)"},{"realLinkPreview","Realistic link preview"},{"autoTPPreview","Auto TP preview"},{"previewGlow","Preview glow"} }) do
+    createToggle(SetContent, yOff, pair[1], pair[2]); yOff = yOff + 32
+end
+createSlider(SetContent, yOff, "previewTransparency", "Preview transparency", 0, 1); yOff = yOff + 32
+createSlider(SetContent, yOff, "searchTimeout", "Search timeout (s)", 5, 30); yOff = yOff + 32
+createSlider(SetContent, yOff, "buildDelay", "Build speed (s)", 0.02, 1); yOff = yOff + 32
+createSlider(SetContent, yOff, "parallel", "Parallel uploads (max)", 1, 32, 0); yOff = yOff + 32
+
+local langLabel = Instance.new("TextLabel", SetContent); langLabel.Size = UDim2.new(0.4, 0, 0, 28); langLabel.Position = UDim2.fromOffset(0, yOff); langLabel.Text = translate("Language") .. ":"; langLabel:SetAttribute("TranslationKey", "Language"); langLabel.TextColor3 = Color3.new(1,1,1); langLabel.BackgroundTransparency = 1; langLabel.Font = Enum.Font.GothamBold; langLabel.TextSize = 12; langLabel.TextXAlignment = Enum.TextXAlignment.Left
+local langBtn = Instance.new("TextButton", SetContent); langBtn.Size = UDim2.new(0.3, 0, 0, 28); langBtn.Position = UDim2.new(0.7, 0, 0, yOff); langBtn.Text = currentLanguage; langBtn.BackgroundColor3 = Colors.Dark; langBtn.TextColor3 = Color3.new(1,1,1); langBtn.Font = Enum.Font.GothamBold; langBtn.TextSize = 11
+Instance.new("UICorner", langBtn).CornerRadius = UDim.new(0, 6)
+local langOrder = {"English","Spanish","Portuguese"}
+langBtn.MouseButton1Click:Connect(function()
+    local idx = table.find(langOrder, currentLanguage); idx = idx and (idx % #langOrder) + 1 or 1; currentLanguage = langOrder[idx]; langBtn.Text = currentLanguage; updateUITexts(); saveLang()
+end)
+yOff = yOff + 32
+
+local resetBtn = Instance.new("TextButton", SetContent); resetBtn.Size = UDim2.new(0.48, 0, 0, 32); resetBtn.Position = UDim2.new(0, 0, 0, yOff); resetBtn.Text = translate("Reset settings"); resetBtn:SetAttribute("TranslationKey", "Reset settings"); resetBtn.BackgroundColor3 = Color3.fromRGB(200, 150, 50); resetBtn.TextColor3 = Color3.new(1,1,1); resetBtn.Font = Enum.Font.GothamBold; resetBtn.TextSize = 12
+Instance.new("UICorner", resetBtn).CornerRadius = UDim.new(0, 6)
+resetBtn.MouseButton1Click:Connect(function()
+    for k, v in pairs(DEFAULTS) do settings[k] = v end
+    for _, t in ipairs(toggleButtons) do t.btn.Text = settings[t.key] and translate("ON") or translate("OFF"); t.btn.BackgroundColor3 = settings[t.key] and Colors.Success or Colors.Accent end
+    for k, setter in pairs(sliderSetters) do setter(settings[k]) end
+    for _, f in ipairs(cycleRefreshers) do f() end
+    showNotification(translate("Settings reset"), 2, Colors.Success)
+end)
+
+local closeSetBtn = Instance.new("TextButton", SetContent); closeSetBtn.Size = UDim2.new(0.48, 0, 0, 32); closeSetBtn.Position = UDim2.new(0.52, 0, 0, yOff); closeSetBtn.Text = translate("CLOSE"); closeSetBtn:SetAttribute("TranslationKey", "CLOSE"); closeSetBtn.BackgroundColor3 = Colors.Secondary; closeSetBtn.TextColor3 = Color3.new(1,1,1); closeSetBtn.Font = Enum.Font.GothamBold; closeSetBtn.TextSize = 12
+Instance.new("UICorner", closeSetBtn).CornerRadius = UDim.new(0, 6)
+closeSetBtn.MouseButton1Click:Connect(function() PanelSettings.Visible = false end)
+
+local PanelBuild, BuildContent = createPanel("AUTOBUILD", UDim2.fromOffset(300, 440), UDim2.new(0.5, -260, 0.5, -330))
+PanelBuild.Parent = ScreenGui
+
+local MapInputBtn = Instance.new("TextButton", BuildContent); MapInputBtn.Size = UDim2.new(1, 0, 0, 38); MapInputBtn.Text = "Map1"; MapInputBtn.BackgroundColor3 = Colors.Dark; MapInputBtn.TextColor3 = Color3.new(1,1,1); MapInputBtn.Font = Enum.Font.GothamBold; MapInputBtn.TextSize = 13
+Instance.new("UICorner", MapInputBtn).CornerRadius = UDim.new(0, 8)
+MapInputBtn:SetAttribute("TranslationKey", "SELECT MAP")
+
+local MapBlockCountLabel = Instance.new("TextLabel", BuildContent); MapBlockCountLabel.Size = UDim2.new(1, 0, 0, 18); MapBlockCountLabel.Position = UDim2.fromOffset(0, 40); MapBlockCountLabel.Text = ""; MapBlockCountLabel.TextColor3 = Color3.fromRGB(200,200,200); MapBlockCountLabel.BackgroundTransparency = 1; MapBlockCountLabel.Font = Enum.Font.Gotham; MapBlockCountLabel.TextSize = 11; MapBlockCountLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local PreviewBtn = Instance.new("TextButton", BuildContent); PreviewBtn.Size = UDim2.new(1, 0, 0, 42); PreviewBtn.Position = UDim2.fromOffset(0, 60); PreviewBtn.Text = translate("PREVIEW LOCAL"); PreviewBtn:SetAttribute("TranslationKey", "PREVIEW LOCAL"); PreviewBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 200); PreviewBtn.TextColor3 = Color3.new(1,1,1); PreviewBtn.Font = Enum.Font.GothamBold; PreviewBtn.TextSize = 14
+Instance.new("UICorner", PreviewBtn).CornerRadius = UDim.new(0, 8)
+
+local UploadBtn = Instance.new("TextButton", BuildContent); UploadBtn.Size = UDim2.new(1, 0, 0, 42); UploadBtn.Position = UDim2.fromOffset(0, 112); UploadBtn.Text = translate("UPLOAD SERVER"); UploadBtn:SetAttribute("TranslationKey", "UPLOAD SERVER"); UploadBtn.BackgroundColor3 = Colors.Primary; UploadBtn.TextColor3 = Color3.new(1,1,1); UploadBtn.Font = Enum.Font.GothamBold; UploadBtn.TextSize = 14
+Instance.new("UICorner", UploadBtn).CornerRadius = UDim.new(0, 8)
+
+local ClearPrevBtn = Instance.new("TextButton", BuildContent); ClearPrevBtn.Size = UDim2.new(0.3, 0, 0, 32); ClearPrevBtn.Position = UDim2.fromOffset(0, 164); ClearPrevBtn.Text = translate("CLEAR"); ClearPrevBtn:SetAttribute("TranslationKey", "CLEAR"); ClearPrevBtn.BackgroundColor3 = Colors.Accent; ClearPrevBtn.TextColor3 = Color3.new(1,1,1); ClearPrevBtn.Font = Enum.Font.GothamBold; ClearPrevBtn.TextSize = 12
+Instance.new("UICorner", ClearPrevBtn).CornerRadius = UDim.new(0, 8)
+
+local MoveBtn = Instance.new("TextButton", BuildContent); MoveBtn.Size = UDim2.new(0.32, 0, 0, 32); MoveBtn.Position = UDim2.new(0.34, 0, 0, 164); MoveBtn.Text = translate("MOVE"); MoveBtn:SetAttribute("TranslationKey", "MOVE"); MoveBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 200); MoveBtn.TextColor3 = Color3.new(1,1,1); MoveBtn.Font = Enum.Font.GothamBold; MoveBtn.TextSize = 12
+Instance.new("UICorner", MoveBtn).CornerRadius = UDim.new(0, 8)
+
+local RotateBtn = Instance.new("TextButton", BuildContent); RotateBtn.Size = UDim2.new(0.32, 0, 0, 32); RotateBtn.Position = UDim2.new(0.68, 0, 0, 164); RotateBtn.Text = translate("ROTATE"); RotateBtn:SetAttribute("TranslationKey", "ROTATE"); RotateBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 200); RotateBtn.TextColor3 = Color3.new(1,1,1); RotateBtn.Font = Enum.Font.GothamBold; RotateBtn.TextSize = 12
+Instance.new("UICorner", RotateBtn).CornerRadius = UDim.new(0, 8)
+
+local Status = Instance.new("TextLabel", BuildContent); Status.Size = UDim2.new(1, 0, 0, 40); Status.Position = UDim2.fromOffset(0, 207); Status.Text = translate("Status: Idle"); Status:SetAttribute("TranslationKey", "Status: Idle"); Status.TextColor3 = Color3.fromRGB(200,200,200); Status.BackgroundTransparency = 1; Status.Font = Enum.Font.Gotham; Status.TextSize = 13; Status.TextWrapped = true
+
+local GridSnapLabel = Instance.new("TextLabel", BuildContent); GridSnapLabel.Size = UDim2.new(0.4, 0, 0, 22); GridSnapLabel.Position = UDim2.fromOffset(0, 252); GridSnapLabel.Text = translate("Move Snap"); GridSnapLabel:SetAttribute("TranslationKey", "Move Snap"); GridSnapLabel.TextColor3 = Color3.new(1,1,1); GridSnapLabel.BackgroundTransparency = 1; GridSnapLabel.Font = Enum.Font.GothamBold; GridSnapLabel.TextSize = 11
+local GridSnapBox = Instance.new("TextBox", BuildContent); GridSnapBox.Size = UDim2.new(0.2, 0, 0, 22); GridSnapBox.Position = UDim2.fromOffset(100, 252); GridSnapBox.Text = "1"; GridSnapBox.BackgroundColor3 = Colors.Dark; GridSnapBox.TextColor3 = Color3.new(1,1,1); GridSnapBox.Font = Enum.Font.Gotham; GridSnapBox.TextSize = 11
+Instance.new("UICorner", GridSnapBox).CornerRadius = UDim.new(0, 6)
+
+local AngleSnapLabel = Instance.new("TextLabel", BuildContent); AngleSnapLabel.Size = UDim2.new(0.4, 0, 0, 22); AngleSnapLabel.Position = UDim2.fromOffset(0, 282); AngleSnapLabel.Text = translate("Angle Snap (deg)"); AngleSnapLabel:SetAttribute("TranslationKey", "Angle Snap (deg)"); AngleSnapLabel.TextColor3 = Color3.new(1,1,1); AngleSnapLabel.BackgroundTransparency = 1; AngleSnapLabel.Font = Enum.Font.GothamBold; AngleSnapLabel.TextSize = 11
+local AngleSnapBox = Instance.new("TextBox", BuildContent); AngleSnapBox.Size = UDim2.new(0.2, 0, 0, 22); AngleSnapBox.Position = UDim2.fromOffset(100, 282); AngleSnapBox.Text = "15"; AngleSnapBox.BackgroundColor3 = Colors.Dark; AngleSnapBox.TextColor3 = Color3.new(1,1,1); AngleSnapBox.Font = Enum.Font.Gotham; AngleSnapBox.TextSize = 11
+Instance.new("UICorner", AngleSnapBox).CornerRadius = UDim.new(0, 6)
+
+local SettingsBtn = Instance.new("TextButton", BuildContent); SettingsBtn.Size = UDim2.new(0.4, 0, 0, 28); SettingsBtn.Position = UDim2.fromOffset(0, 317); SettingsBtn.Text = translate("SETTINGS"); SettingsBtn:SetAttribute("TranslationKey", "SETTINGS"); SettingsBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 150); SettingsBtn.TextColor3 = Color3.new(1,1,1); SettingsBtn.Font = Enum.Font.GothamBold; SettingsBtn.TextSize = 11
+Instance.new("UICorner", SettingsBtn).CornerRadius = UDim.new(0, 6)
+SettingsBtn.MouseButton1Click:Connect(function() PanelSettings.Visible = not PanelSettings.Visible end)
+
+local ImageBtn = Instance.new("TextButton", BuildContent); ImageBtn.Size = UDim2.new(0.56, 0, 0, 28); ImageBtn.Position = UDim2.new(0.44, 0, 0, 317); ImageBtn.Text = translate("IMAGE TO BLOCKS"); ImageBtn:SetAttribute("TranslationKey", "IMAGE TO BLOCKS"); ImageBtn.BackgroundColor3 = Color3.fromRGB(190, 80, 160); ImageBtn.TextColor3 = Color3.new(1,1,1); ImageBtn.Font = Enum.Font.GothamBold; ImageBtn.TextSize = 11
+Instance.new("UICorner", ImageBtn).CornerRadius = UDim.new(0, 6)
+
+local PanelZone, ZoneContent = createPanel("ZONE EDITOR", UDim2.fromOffset(220, 380), UDim2.new(0.5, 60, 0.5, -290))
+PanelZone.Parent = ScreenGui
+
+local PanelImage, ImgContent = createPanel("IMAGE TO BLOCKS", UDim2.fromOffset(340, 560), UDim2.new(0.5, 40, 0.5, -280))
+PanelImage.Parent = ScreenGui; PanelImage.Visible = false
+
+local function zoneBtn(textKey, pos, color)
+    local b = Instance.new("TextButton", ZoneContent); b.Size = UDim2.new(1, 0, 0, 36); b.Position = pos; b.Text = translate(textKey); b:SetAttribute("TranslationKey", textKey); b.BackgroundColor3 = color or Colors.Dark; b.TextColor3 = Color3.new(1,1,1); b.Font = Enum.Font.GothamBold; b.TextSize = 12
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+    return b
+end
+
+local SpawnZ = zoneBtn("SPAWN ZONE", UDim2.fromOffset(0, 5), Color3.fromRGB(0, 150, 100))
+local MoveZ = zoneBtn("TP ZONE TO ME", UDim2.fromOffset(0, 46), Color3.fromRGB(0, 100, 200))
+local ResizeZ = zoneBtn("RESIZE BOX", UDim2.fromOffset(0, 87), Color3.fromRGB(0, 180, 255))
+local SaveZ = zoneBtn("SAVE AREA", UDim2.fromOffset(0, 128), Color3.fromRGB(0, 230, 118))
+local ClearBoxBtn = zoneBtn("CLEAR BOX", UDim2.fromOffset(0, 169), Colors.Accent)
+local InstantSaveBtn = zoneBtn("INSTANT SAVE ALL", UDim2.fromOffset(0, 210), Color3.fromRGB(255, 165, 0))
+local DumpBlocksBtn = zoneBtn("DUMP BLOCKS", UDim2.fromOffset(0, 251), Color3.fromRGB(120, 120, 140))
+DumpBlocksBtn.MouseButton1Click:Connect(dumpBlocks)
+
+ClearBoxBtn.MouseButton1Click:Connect(function() SelectionPart.Parent = nil; SelectionOutline.Adornee = nil; cleanupHandles(); Status.Text = translate("Status: Idle"); showNotification("Zone cleared", 1.5, Colors.Accent) end)
+SpawnZ.MouseButton1Click:Connect(function() SelectionPart.Parent = workspace; SelectionPart.CFrame = lp.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -10); SelectionOutline.Adornee = SelectionPart; showNotification("Spawn zone created", 1.5, Colors.Success) end)
+MoveZ.MouseButton1Click:Connect(function() SelectionPart.CFrame = lp.Character.HumanoidRootPart.CFrame; showNotification("Zone teleported", 1, Colors.Success) end)
+ResizeZ.MouseButton1Click:Connect(function() activateZoneScale(); Status.Text = translate("Resize Active") end)
+
+-- ================= GUARDADO POR MODELO (nombre + plantilla reales) =================
+local INVLIGHT = { CustomInvisibleLightBlock = true, InvisibleLightBlock = true }
+local INVIS = { InvisibleBlock = true }
+
+-- Solo los ajustes que difieren de los valores por defecto de la plantilla. Desplegables: { o = nombre de la opcion }
+local function readCfg(m, tpl)
+    local cfg = {}
+    local conf = m:FindFirstChild("Configuration")
+    if not conf then return cfg end
+    local tconf = tpl and tpl:FindFirstChild("Configuration")
+    for _, v in ipairs(conf:GetChildren()) do
+        if v:IsA("ValueBase") then
+            local tv = tconf and tconf:FindFirstChild(v.Name)
+            if v:IsA("ObjectValue") then
+                local sel = v.Value
+                if typeof(sel) == "Instance" and sel:IsDescendantOf(v) then
+                    local tsel = (tv and tv:IsA("ObjectValue")) and tv.Value or nil
+                    if not (typeof(tsel) == "Instance" and tsel.Name == sel.Name) then cfg[v.Name] = { o = sel.Name } end
+                end
+            else
+                local val = v.Value
+                local t = type(val)
+                if t == "number" or t == "string" or t == "boolean" then
+                    if not (tv and tv:IsA("ValueBase") and tv.Value == val) then cfg[v.Name] = val end
+                end
+            end
+        end
+    end
+    return cfg
+end
+
+-- Partes cuyo tamano difiere de la plantilla, identificadas por INDICE (hay nombres repetidos).
+-- CommitResize(modelo, {parte, CFrame, Tamano, ...}); el CFrame es relativo a la referencia del modelo.
+local function resizedParts(m, tpl, ref)
+    if not tpl then return nil end
+    local ml, tl = basePartList(m), basePartList(tpl)
+    if #ml ~= #tl then return nil end
+    local list = {}
+    for i, p in ipairs(ml) do
+        if p.Name ~= "MouseFilterPart" and p.Name == tl[i].Name and (tl[i].Size - p.Size).Magnitude > 0.01 then
+            list[#list + 1] = { n = p.Name, i = i, s = { p.Size.X, p.Size.Y, p.Size.Z }, rel = { (ref:Inverse() * p.CFrame):GetComponents() } }
+        end
+    end
+    if #list == 0 then return nil end
+    return list
+end
+
+local function serializeModel(m)
+    local tpl = findTemplate(m.Name)
+    local ref = refCF(m)
+    local bc, mat = m:GetAttribute("Color"), m:GetAttribute("Material")
+    local bcName = (typeof(bc) == "BrickColor") and bc.Name or "Institutional white"
+    local matName = (typeof(mat) == "EnumItem") and mat.Name or "SmoothPlastic"
+    local rx, ry, rz = ref:ToOrientation()
+    local cfg = readCfg(m, tpl)
+    if INVLIGHT[m.Name] and not settings.saveInvLights then cfg = {} end
+    local e = { pt = "Model", mn = m.Name, mcf = { ref:GetComponents() }, mbc = bcName, mm = matName, mcfg = cfg,
+        p = { ref.X, ref.Y, ref.Z }, r = { math.deg(rx), math.deg(ry), math.deg(rz) }, s = { 4.5, 4.5, 4.5 }, c = { 0.8, 0.8, 0.8 }, m = matName }
+    local plist = resizedParts(m, tpl, ref)
+    if plist then e.mparts = plist; e.s = plist[1].s end
+    return e
+end
+
+-- Links: targets en cache (1 llamada remota por compuerta), grafo completo salientes + entrantes
+local function appendGates(data, inZone)
+    local root = buildRoot()
+    if not root then return 0, 0 end
+    local cache = {}
+    local function targetsOf(g)
+        local t = cache[g]
+        if not t then t = readTargets(g); cache[g] = t end
+        return t
+    end
+
+    local all, queue, inQueue = {}, {}, {}
+    for _, g in ipairs(root:GetChildren()) do
+        if isGate(g) then
+            all[#all + 1] = g
+            if not inZone or inZone(refCF(g).Position) then queue[#queue + 1] = g; inQueue[g] = true end
+        end
+    end
+
+    -- incluir compuertas conectadas fuera de la zona (hijos y padres, recursivo)
+    if settings.includeConnectedLinks and inZone and #queue > 0 then
+        local incoming = {}
+        for _, g in ipairs(all) do
+            for _, t in ipairs(targetsOf(g)) do
+                incoming[t] = incoming[t] or {}
+                incoming[t][#incoming[t] + 1] = g
+            end
+        end
+        local i = 1
+        while i <= #queue do
+            local cur = queue[i]; i = i + 1
+            for _, t in ipairs(targetsOf(cur)) do
+                if not inQueue[t] then inQueue[t] = true; queue[#queue + 1] = t end
+            end
+            for _, p in ipairs(incoming[cur] or {}) do
+                if not inQueue[p] then inQueue[p] = true; queue[#queue + 1] = p end
+            end
+        end
+    end
+
+    local idOf = {}
+    for i, g in ipairs(queue) do idOf[g] = i end
+
+    local edges = 0
+    gclFails = 0
+    for i, g in ipairs(queue) do
+        if i % 10 == 0 then Status.Text = "Saving links " .. i .. "/" .. #queue; task.wait() end
+        local to = {}
+        for _, t in ipairs(targetsOf(g)) do
+            if idOf[t] then to[#to + 1] = idOf[t]; edges = edges + 1 end
+        end
+        local okS, e = pcall(serializeModel, g)
+        if okS then
+            e.gid = i; e.gto = to
+            data[#data + 1] = e
+        else
+            warn("Save link " .. g.Name .. ": " .. tostring(e))
+        end
+    end
+    return #queue, edges
+end
+
+local function saveFile(saveName, data, successMsg)
+    local json = Services.Http:JSONEncode(data)
+    local filePath = folderPath .. saveName .. ".json"
+    local saved = false
+    for attempt = 1, 3 do
+        local success, err = pcall(function() writefile(filePath, json) end)
+        if success then saved = true; break
+        else warn("Error saving (attempt "..attempt.."): "..tostring(err)); task.wait(0.5) end
+    end
+    if saved then
+        Status.Text = translate("Saved: ") .. #data .. " " .. translate("parts (size: ") .. string.format("%.1f", #json/1024) .. " " .. translate("KB)")
+        showNotification(successMsg or ("Map saved: " .. saveName), 2, Colors.Success)
+    else
+        Status.Text = translate("Error saving file. Try again."); showNotification("Error saving", 2, Colors.Accent)
+    end
+end
+
+local function guarded(fn)
+    return function(...)
+        local args = table.pack(...)
+        task.spawn(function()
+            local ok, err = pcall(fn, table.unpack(args, 1, args.n))
+            if not ok then
+                warn("PBMMS save error: " .. tostring(err))
+                Status.Text = "Save error: " .. tostring(err)
+                showNotification("Save error: " .. tostring(err), 5, Colors.Accent)
+            end
+        end)
+    end
+end
+
+local function mapRoot() return workspace:FindFirstChild("LoadedMap") or workspace:FindFirstChild("BuildModel") end
+
+local function collectModels(root, inZone)
+    Status.Text = "Saving blocks..."
+    local data, seen = {}, 0
+    for _, m in ipairs(root:GetChildren()) do
+        if m:IsA("Model") and not isGate(m) then
+            local okM, e = pcall(function()
+                if inZone and not inZone(refCF(m).Position) then return nil end
+                return serializeModel(m)
+            end)
+            if okM then
+                if e then data[#data + 1] = e end
+            else
+                warn("Save " .. m.Name .. ": " .. tostring(e))
+            end
+            seen = seen + 1
+            if seen % 200 == 0 then task.wait() end
+        end
+    end
+    local gn, ge = 0, 0
+    if settings.saveLinks then gn, ge = appendGates(data, inZone) end
+    return data, gn, ge
+end
+
+SaveZ.MouseButton1Click:Connect(function()
+    if not SelectionPart.Parent then Status.Text = translate("Spawn zone first!"); showNotification(translate("Spawn zone first!"), 2, Colors.Accent); return end
+    openFileManager("SAVE", "NewMap", guarded(function(saveName)
+        local root = mapRoot()
+        if not root then Status.Text = "No BuildModel/LoadedMap found"; return end
+        local cf, sz = SelectionPart.CFrame, SelectionPart.Size
+        local data, gn, ge = collectModels(root, function(pos)
+            local r = cf:PointToObjectSpace(pos)
+            return math.abs(r.X) <= sz.X/2 and math.abs(r.Y) <= sz.Y/2 and math.abs(r.Z) <= sz.Z/2
+        end)
+        saveFile(saveName, data, "Saved " .. saveName .. " | links " .. gn .. ", wires " .. ge)
+    end))
+end)
+
+InstantSaveBtn.MouseButton1Click:Connect(function()
+    openFileManager("SAVE", "AllBlocks_Instant", guarded(function(saveName)
+        local root = mapRoot()
+        if not root then Status.Text = "No BuildModel/LoadedMap found"; return end
+        local data, gn, ge = collectModels(root, nil)
+        saveFile(saveName, data, translate("Instant Save Complete") .. " (" .. saveName .. ") | links " .. gn .. ", wires " .. ge)
+    end))
+end)
+
+local PanelCredits, CreditContent = createPanel("CREDITS AND LINKS", UDim2.fromOffset(270, 250), UDim2.new(0.5, 70, 0.5, 60))
+PanelCredits.Parent = ScreenGui
+
+-- Clipboard compatibility: try common executor APIs safely, without assuming a specific executor.
+local function copyToClipboard(value)
+    if type(value) ~= "string" or value == "" then
+        return false, "Invalid clipboard text"
+    end
+
+    local attempts = {
+        function() if type(setclipboard) == "function" then return setclipboard(value) end return false end,
+        function() if type(toclipboard) == "function" then return toclipboard(value) end return false end,
+        function() if type(set_clipboard) == "function" then return set_clipboard(value) end return false end,
+        function() if type(clipboard) == "table" and type(clipboard.set) == "function" then return clipboard.set(value) end return false end,
+        function() if type(Clipboard) == "table" and type(Clipboard.set) == "function" then return Clipboard.set(value) end return false end,
+    }
+
+    for _, attempt in ipairs(attempts) do
+        local ok, result = pcall(attempt)
+        if ok and result ~= false then
+            return true
+        end
+    end
+    return false, "Clipboard API is not supported by this executor"
+end
+
+local function addCreditLink(label, url, y, color)
+    local btn = Instance.new("TextButton", CreditContent)
+    btn.Size = UDim2.new(1, -8, 0, 30)
+    btn.Position = UDim2.fromOffset(4, y)
+    btn.Text = label .. "  [COPY]"
+    btn.TextColor3 = color or Color3.new(1, 1, 1)
+    btn.BackgroundColor3 = Colors.Dark or Color3.fromRGB(35, 35, 48)
+    btn.BackgroundTransparency = 0.12
+    btn.BorderSizePixel = 0
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 11
+    btn.TextWrapped = true
+    btn.AutoButtonColor = true
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    btn.MouseButton1Click:Connect(function()
+        local copied, reason = copyToClipboard(url)
+        if copied then
+            showNotification(label .. " copied to clipboard", 2, Colors.Success)
+        else
+            showNotification(reason or "Clipboard copy failed", 3, Colors.Accent)
+        end
+    end)
+    return btn
+end
+
+local ImagesTutorialNotice = Instance.new("TextLabel", CreditContent)
+ImagesTutorialNotice.Size = UDim2.new(1, -8, 0, 38)
+ImagesTutorialNotice.Position = UDim2.fromOffset(4, 0)
+ImagesTutorialNotice.BackgroundTransparency = 1
+ImagesTutorialNotice.Text = translate("ImagesTutorialUnavailable")
+ImagesTutorialNotice:SetAttribute("TranslationKey", "ImagesTutorialUnavailable")
+ImagesTutorialNotice.TextColor3 = Color3.fromRGB(255, 190, 90)
+ImagesTutorialNotice.Font = Enum.Font.Gotham
+ImagesTutorialNotice.TextSize = 10
+ImagesTutorialNotice.TextWrapped = true
+
+addCreditLink("Discord", "https://discord.gg/hx87AFXdGE", 42, Color3.fromRGB(0, 255, 150))
+addCreditLink("Tutorial", "https://youtu.be/5JcRQC7vnlY?si=ym5rIbkGMXuyykmb", 77, Color3.fromRGB(255, 90, 90))
+
+local InspiredLabel = Instance.new("TextLabel", CreditContent)
+InspiredLabel.Size = UDim2.new(1, -8, 0, 66)
+InspiredLabel.Position = UDim2.fromOffset(4, 112)
+InspiredLabel.Text = "Inspired by:\nModel manager by darki\nSteal maps from venoHub"
+InspiredLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+InspiredLabel.BackgroundTransparency = 1
+InspiredLabel.Font = Enum.Font.Gotham
+InspiredLabel.TextSize = 11
+InspiredLabel.TextWrapped = true
+
+local PanelNotif, NotifContent = createPanel("NOTIFICATION HISTORY", UDim2.fromOffset(300, 300), UDim2.new(0.5, -330, 0.5, 140))
+PanelNotif.Parent = ScreenGui; PanelNotif.Visible = false
+local NotifScroll = Instance.new("ScrollingFrame", NotifContent)
+NotifScroll.Size = UDim2.new(1, 0, 1, 0); NotifScroll.BackgroundColor3 = Colors.Dark; NotifScroll.BackgroundTransparency = 0.5
+NotifScroll.BorderSizePixel = 0; NotifScroll.ScrollBarThickness = 4; NotifScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+Instance.new("UICorner", NotifScroll).CornerRadius = UDim.new(0, 6)
+Instance.new("UIListLayout", NotifScroll).Padding = UDim.new(0, 3)
+notifPanelRefresh = function()
+    if not NotifScroll then return end
+    for _, c in ipairs(NotifScroll:GetChildren()) do if c:IsA("TextLabel") then c:Destroy() end end
+    for _, e in ipairs(notifHistory) do
+        local l = Instance.new("TextLabel", NotifScroll)
+        l.Size = UDim2.new(1, -8, 0, 22); l.BackgroundColor3 = Colors.Panel; l.BackgroundTransparency = 0.4
+        l.TextColor3 = Color3.new(1, 1, 1); l.Font = Enum.Font.Gotham; l.TextSize = 11
+        l.TextXAlignment = Enum.TextXAlignment.Left; l.TextTruncate = Enum.TextTruncate.AtEnd
+        l.Text = "  [" .. e[1] .. "]  " .. e[2]
+        Instance.new("UICorner", l).CornerRadius = UDim.new(0, 4)
+    end
+    NotifScroll.CanvasSize = UDim2.new(0, 0, 0, #notifHistory * 25)
+end
+
+local ToggleFrame = Instance.new("Frame"); ToggleFrame.Name = "ToggleFrame"; ToggleFrame.Size = UDim2.new(0, 60, 0, 60); ToggleFrame.Position = UDim2.new(0, 10, 0.5, -30); ToggleFrame.BackgroundColor3 = Colors.Panel; ToggleFrame.BackgroundTransparency = 0.2; ToggleFrame.Active = true; ToggleFrame.Draggable = true; ToggleFrame.ZIndex = 200; ToggleFrame.Parent = ScreenGui
+Instance.new("UICorner", ToggleFrame).CornerRadius = UDim.new(0, 12)
+local ToggleBtn = Instance.new("TextButton", ToggleFrame); ToggleBtn.Size = UDim2.new(1, 0, 1, 0); ToggleBtn.BackgroundColor3 = Colors.Dark; ToggleBtn.Text = translate("hide"); ToggleBtn:SetAttribute("TranslationKey", "hide"); ToggleBtn.TextColor3 = Color3.new(1,1,1); ToggleBtn.Font = Enum.Font.GothamBold; ToggleBtn.TextSize = 14; ToggleBtn.ZIndex = 201
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 12)
+
+local menusVisible = true
+local allMenus = {PanelBuild, PanelZone, PanelExplorer, PanelCredits, PanelSettings, PanelImage, PanelNotif}
+local visibilitySnapshot = {}
+local function toggleMenus()
+    if menusVisible then
+        visibilitySnapshot = {}; for i, menu in ipairs(allMenus) do if menu then visibilitySnapshot[i] = menu.Visible; menu.Visible = false end end; menusVisible = false; ToggleBtn.Text = translate("show")
+    else
+        for i, menu in ipairs(allMenus) do if menu then menu.Visible = visibilitySnapshot[i] or false end end; menusVisible = true; ToggleBtn.Text = translate("hide")
+    end
+end
+ToggleBtn.MouseButton1Click:Connect(toggleMenus)
+
+local LogBtn = Instance.new("TextButton", ScreenGui)
+LogBtn.Size = UDim2.new(0, 60, 0, 22); LogBtn.Position = UDim2.new(0, 10, 0.5, 32)
+LogBtn.BackgroundColor3 = Colors.Panel; LogBtn.BackgroundTransparency = 0.2
+LogBtn.Text = "LOG"; LogBtn.TextColor3 = Color3.new(1, 1, 1); LogBtn.Font = Enum.Font.GothamBold; LogBtn.TextSize = 12; LogBtn.ZIndex = 200
+Instance.new("UICorner", LogBtn).CornerRadius = UDim.new(0, 8)
+LogBtn.MouseButton1Click:Connect(function()
+    PanelNotif.Visible = not PanelNotif.Visible
+    if PanelNotif.Visible then notifPanelRefresh() end
+end)
+
+function updateUITexts()
+    for _, obj in ipairs(ScreenGui:GetDescendants()) do if (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and obj:GetAttribute("TranslationKey") then obj.Text = translate(obj:GetAttribute("TranslationKey")) end end
+    for _, t in ipairs(toggleButtons) do t.btn.Text = settings[t.key] and translate("ON") or translate("OFF") end
+    for _, s in ipairs(sliderLabels) do s.lbl.Text = translate(s.labelKey) .. ": " .. string.format(s.fmt, settings[s.key]) end
+    ToggleBtn.Text = translate(menusVisible and "hide" or "show")
+end
+updateUITexts()
+
+local function updateBlockCountLabel(fileName)
+    if fileName and fileName ~= "" then
+        local file = folderPath .. fileName .. ".json"
+        if isfile(file) then
+            local success, data = pcall(function() return Services.Http:JSONDecode(readfile(file)) end)
+            if success and data then local blocks = data.blocks or data; MapBlockCountLabel.Text = translate("Blocks in file:") .. " " .. tostring(#blocks); return end
+        end
+    end
+    MapBlockCountLabel.Text = ""
+end
+
+MapInputBtn.MouseButton1Click:Connect(function() openFileManager("LOAD", MapInputBtn.Text, function(selectedName) MapInputBtn.Text = selectedName; updateBlockCountLabel(selectedName) end) end)
+ExpNameInput:GetPropertyChangedSignal("Text"):Connect(function() if not PanelExplorer.Visible then return end; updateBlockCountLabel(ExpNameInput.Text) end)
+
+-- ================= PREVIEW (clon real de la plantilla) =================
+local previewNorm = {}
+local LEGACY = { Normal = "Block", Cylinder = "Cylinder", Sphere = "Sphere ", Wedge = "Wedge", Transparent = "TransparentBlock", NoClip = "NoclipBlock", Invisible = "InvisibleBlock", InvisibleLight = "CustomInvisibleLightBlock" }
+local IDENT = { CFrame.new():GetComponents() }
+
+local function skipByCfg(e)
+    return (e.gid and not settings.loadLinks) or (INVLIGHT[e.name] and not settings.loadInvLights) or (INVIS[e.name] and settings.dontBuildInvBlocks) or false
+end
+
+-- Convierte una entrada del archivo en { name, cf, bc, mat, cfg, parts }. Archivos viejos (partes sueltas) se traducen al nombre de plantilla.
+local function normalizeEntry(d)
+    if type(d) ~= "table" then return nil end
+    if d.pt == "Link" then -- formato de links de la v8
+        if not d.gt or type(d.gcf) ~= "table" then return nil, "bad" end
+        return { name = d.gt, cf = CFrame.new(unpack(d.gcf)), bc = d.gbc or "Institutional white", mat = d.gm or "SmoothPlastic", cfg = d.gcfg or {}, parts = d.gparts, gid = d.gid, gto = d.gto }
+    end
+    if d.mn and type(d.mcf) == "table" then
+        return { name = d.mn, cf = CFrame.new(unpack(d.mcf)), bc = d.mbc or "Institutional white", mat = d.mm or "SmoothPlastic", cfg = d.mcfg or {}, parts = d.mparts, gid = d.gid, gto = d.gto }
+    end
+    if type(d.p) ~= "table" or type(d.r) ~= "table" or type(d.s) ~= "table" then return nil, "bad" end
+    local name = LEGACY[d.pt or "Normal"] or "Block"
+    local cf = CFrame.new(d.p[1], d.p[2], d.p[3]) * CFrame.fromOrientation(math.rad(d.r[1]), math.rad(d.r[2]), math.rad(d.r[3]))
+    local pn = "Base"
+    local tpl = findTemplate(name)
+    if tpl then
+        local tc = partIndex(tpl)
+        if tc["ColorPart"] == 1 then pn = "ColorPart" end
+    end
+    local cfg = {}
+    if d.light then
+        cfg = { R = d.light.R or 255, G = d.light.G or 255, B = d.light.B or 255, Brightness = d.light.Brightness or 2, Range = d.light.Range or 13 }
+    end
+    local bc = "Institutional white"
+    if d.c then bc = getBestBrickColor(Color3.new(unpack(d.c))).Name end
+    return { name = name, cf = cf, bc = bc, mat = d.m or "SmoothPlastic", cfg = cfg, parts = { { n = pn, s = d.s, rel = IDENT } } }
+end
+
+local function makePreview(e, i, off)
+    local tpl = findTemplate(e.name)
+    if not tpl then return nil end
+
+    -- Links / compuertas con "Realistic link preview" apagado: caja azul (sin el modelo real)
+    if (e.gid or gateLike(tpl, e.name)) and not settings.realLinkPreview then
+        local target = e.cf + off
+        local okB, bcf, bsize = pcall(function() return tpl:GetBoundingBox() end)
+        if not okB then bcf, bsize = tpl:GetPivot(), Vector3.new(4, 4, 4) end
+        bsize = Vector3.new(math.max(bsize.X, 1), math.max(bsize.Y, 1), math.max(bsize.Z, 1))
+        local bm = Instance.new("Model")
+        bm.Name = tostring(i)
+        local box = Instance.new("Part")
+        box.Name = "PBMMS_LinkBox"
+        box.Size = bsize
+        box.Color = Color3.fromRGB(40, 120, 255)
+        box.Material = Enum.Material.SmoothPlastic
+        box.Transparency = settings.previewTransparency
+        box.Anchored = true; box.CanCollide = false; box.CanQuery = false; box.CanTouch = false; box.CastShadow = false
+        box.CFrame = target * (refCF(tpl, e.name):Inverse() * bcf)
+        box.Parent = bm
+        local ba = Instance.new("Part")
+        ba.Name = "PBMMS_Anchor"; ba.Size = Vector3.new(0.2, 0.2, 0.2); ba.Transparency = 1
+        ba.Anchored = true; ba.CanCollide = false; ba.CanQuery = false; ba.CanTouch = false; ba.CastShadow = false
+        ba.CFrame = target
+        ba.Parent = bm
+        return bm
+    end
+
+    local m = tpl:Clone()
+    if not m then return nil end
+    m.Name = tostring(i)
+    for _, x in ipairs(m:GetDescendants()) do
+        if x:IsA("LuaSourceContainer") or x:IsA("Sound") or x:IsA("ProximityPrompt") or x:IsA("ClickDetector") or x:IsA("Constraint") or x:IsA("Humanoid") or x:IsA("Animator") then x:Destroy() end
+    end
+    local visible = false
+    for _, x in ipairs(m:GetDescendants()) do
+        if x:IsA("BasePart") and x.Transparency < 0.95 then visible = true; break end
+    end
+    local target = e.cf + off
+    m:PivotTo(target * refCF(m, e.name):Inverse() * m:GetPivot())
+    if e.parts then
+        local pl = basePartList(m)
+        local mc, mm = partIndex(m)
+        for _, p in ipairs(e.parts) do
+            local obj = resolvePart(p, pl, mc, mm)
+            if obj then
+                obj.Size = Vector3.new(p.s[1], p.s[2], p.s[3])
+                obj.CFrame = target * CFrame.new(unpack(p.rel))
+            end
+        end
+    end
+    local bcol = BrickColor.new(e.bc)
+    local mat = getMaterial(e.mat)
+    for _, x in ipairs(m:GetDescendants()) do
+        if x:IsA("BasePart") then
+            if x.Name == "ColorPart" then x.BrickColor = bcol; x.Material = mat end
+            x.Anchored = true; x.CanCollide = false; x.CanQuery = false; x.CanTouch = false; x.CastShadow = false
+            if visible then
+                x.Transparency = 1 - (1 - x.Transparency) * (1 - settings.previewTransparency)
+            else
+                x.Transparency = settings.previewTransparency; x.Color = Color3.fromRGB(150, 190, 255)
+            end
+        end
+    end
+    local anchor = Instance.new("Part")
+    anchor.Name = "PBMMS_Anchor"; anchor.Size = Vector3.new(0.2, 0.2, 0.2); anchor.Transparency = 1
+    anchor.Anchored = true; anchor.CanCollide = false; anchor.CanQuery = false; anchor.CanTouch = false; anchor.CastShadow = false
+    anchor.CFrame = target
+    anchor.Parent = m
+    return m
+end
+
+-- Crea el preview a partir de una lista de entradas (archivo o generador de imagenes).
+-- fixedOffset: si se da, se usa tal cual; si no, el primer bloque se coloca sobre el jugador.
+local function startPreview(blocksData, fixedOffset)
+    local char = lp.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return false, "No character" end
+
+    local norm, firstCF = {}, nil
+    for i, d in ipairs(blocksData) do
+        local e = normalizeEntry(d)
+        if e then
+            norm[i] = e
+            firstCF = firstCF or e.cf
+        end
+    end
+    if not firstCF then return false, "No blocks in file" end
+
+    PreviewFolder:ClearAllChildren(); cleanupHandles()
+    previewData = blocksData -- el upload usa EXACTAMENTE estos datos (indices = nombre de cada modelo del preview)
+    previewNorm = norm
+    currentPreviewModel = Instance.new("Model", PreviewFolder); currentPreviewModel.Name = "Preview_Group"
+    local lastOffset = fixedOffset or (hrp.Position - firstCF.Position)
+    local bad, shown, missing = 0, 0, {}
+    uploading = true -- bloquea Upload/Clear/Preview mientras se arma el preview
+    for i = 1, #blocksData do
+        local e = norm[i]
+        if not e then continue end
+        if (INVLIGHT[e.name] and not settings.loadInvLights) or (e.gid and not settings.loadLinks) then continue end
+        local okP, res = pcall(makePreview, e, i, lastOffset)
+        if okP and res then
+          
