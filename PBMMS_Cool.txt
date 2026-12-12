@@ -1,3 +1,6 @@
+-- PBMMS (Piggy Build Mode Maps Stealer) - Cool + TP edition
+-- Loader seguro: si el script falla (al compilar o al ejecutar) muestra el error en pantalla y en la consola.
+local __SRC = [===[
 local Services = {
     Http = game:GetService("HttpService"),
     Players = game:GetService("Players"),
@@ -1676,7 +1679,4 @@ local function startPreview(blocksData, fixedOffset)
     for i = 1, #blocksData do
         local e = norm[i]
         if not e then continue end
-        if (INVLIGHT[e.name] and not settings.loadInvLights) or (e.gid and not settings.loadLinks) then continue end
-        local okP, res = pcall(makePreview, e, i, lastOffset)
-        if okP and res then
-          
+        if (INVLIGHT[e.na
